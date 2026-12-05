@@ -1,0 +1,198 @@
+<!--
+Sistema POS — El Manglar de los Cangrejos — PANTALLA DE COCINA
+Copyright © 2026 Tu Nombre. Todos los derechos reservados.
+-->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🍳 COCINA — Pedidos en Vivo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+        body {
+            background: #1a1a2e;
+            color: white;
+            padding: 15px;
+        }
+        header {
+            background: #e94560;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        header h1 { font-size: 28px; }
+        .actualizar {
+            background: #0f3460;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+        .actualizar:hover { background: #16537e; }
+        .sin-pedidos {
+            text-align: center;
+            padding: 60px 20px;
+            color: #888;
+            font-size: 22px;
+        }
+        .pedido {
+            background: #16213e;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 5px solid #e94560;
+        }
+        .pedido.llevar { border-left-color: #ffd369; }
+        .pedido-nueva { animation: resaltar 3s ease-out; }
+        @keyframes resaltar {
+            0% { box-shadow: 0 0 20px #e94560; }
+            100% { box-shadow: none; }
+        }
+        .pedido-cabecera {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #333;
+        }
+        .etiqueta {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        .etiqueta-mesa { background: #0f3460; }
+        .etiqueta-llevar { background: #ffd369; color: #000; }
+        .tiempo { font-size: 14px; color: #888; }
+        .items { margin: 15px 0; }
+        .item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #2a2a4a;
+            font-size: 18px;
+        }
+        .item-cantidad {
+            background: #e94560;
+            padding: 3px 10px;
+            border-radius: 20px;
+            margin-right: 10px;
+            font-weight: bold;
+        }
+        .acciones {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .btn-listo { background: #16a34a; color: white; }
+        .btn-listo:hover { background: #15803d; }
+        .btn-limpiar { background: #444; color: white; }
+        .btn-limpiar:hover { background: #333; }
+        .vacio { text-align: center; padding: 40px; color: #777; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>🍳 COCINA — Pedidos en Vivo</h1>
+    <p id="ultima-actualizacion">Última actualización: —</p>
+</header>
+
+<button class="actualizar" onclick="cargarPedidos()">🔄 Actualizar Pedidos</button>
+
+<div id="lista-pedidos">
+    <div class="sin-pedidos">
+        📭 No hay pedidos pendientes<br>
+        <small>Los pedidos aparecerán aquí cuando se registren desde Caja</small>
+    </div>
+</div>
+
+<script>
+const CLAVE_PEDIDOS = 'pos_pedidos_cocina';
+
+// Cargar pedidos al iniciar
+cargarPedidos();
+
+// Actualizar automáticamente cada 5 segundos
+setInterval(cargarPedidos, 5000);
+
+function cargarPedidos() {
+    const pedidos = JSON.parse(localStorage.getItem(CLAVE_PEDIDOS) || '[]');
+    const contenedor = document.getElementById('lista-pedidos');
+    const fecha = new Date().toLocaleTimeString();
+    document.getElementById('ultima-actualizacion').textContent = `Última actualización: ${fecha}`;
+    
+    if (pedidos.length === 0) {
+        contenedor.innerHTML = `
+            <div class="sin-pedidos">
+                📭 No hay pedidos pendientes<br>
+                <small>Los pedidos aparecerán aquí cuando se registren desde Caja</small>
+            </div>
+        `;
+        return;
+    }
+    
+    contenedor.innerHTML = pedidos.map(p => {
+        const hora = new Date(p.fecha).toLocaleTimeString();
+        const claseLlevar = p.paraLlevar ? 'llevar' : '';
+        const etiqueta = p.paraLlevar 
+            ? '<span class="etiqueta etiqueta-llevar">🛵 PARA LLEVAR</span>'
+            : `<span class="etiqueta etiqueta-mesa">📍 MESA ${p.mesa}</span>`;
+        
+        return `
+            <div class="pedido ${claseLlevar} pedido-nueva">
+                <div class="pedido-cabecera">
+                    <div>${etiqueta}</div>
+                    <div class="tiempo">🕒 ${hora}</div>
+                </div>
+                <div class="items">
+                    ${p.items.map(i => `
+                        <div class="item">
+                            <span><span class="item-cantidad">${i.cantidad}x</span>${i.nombre}</span>
+                            <span>$${(i.precio * i.cantidad).toFixed(2)}</span>
+                        </div>
+                    `).join('')}
+                </div>
+                <div class="acciones">
+                    <button class="btn btn-listo" onclick="marcarListo(${p.id})">✅ ¡Listo!</button>
+                    <button class="btn btn-limpiar" onclick="eliminarPedido(${p.id})">🗑️ Quitar</button>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+function marcarListo(id) {
+    eliminarPedido(id);
+}
+
+function eliminarPedido(id) {
+    let pedidos = JSON.parse(localStorage.getItem(CLAVE_PEDIDOS) || '[]');
+    pedidos = pedidos.filter(p => p.id !== id);
+    localStorage.setItem(CLAVE_PEDIDOS, JSON.stringify(pedidos));
+    cargarPedidos();
+}
+</script>
+
+</body>
+</html>
