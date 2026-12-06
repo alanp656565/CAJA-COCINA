@@ -1482,7 +1482,7 @@ window.onload = function() {
     actualizarReportes();
     initFirebase();
     pollFirebaseEstado();
-    setInterval(pollFirebaseEstado, 3500);
+    setInterval(pollFirebaseEstado, 1000);
 };
 
 // ================= LOGIN Y ROLES =================
@@ -2225,9 +2225,11 @@ function usarInicialLibreDesp() {
 }
 
 let pendienteLista = null;
-function pedidoListo(pedidoId) {
+
+async function pedidoLista(pedidoId) {
     const p = pedidosCocina.find(x => x.gid === pedidoId);
     if (!p) return;
+
     p.despachos = p.despachos || {};
     Object.keys(despachoPorItem).forEach(k => {
         if (k.startsWith(p.gid + '-')) {
@@ -2236,6 +2238,26 @@ function pedidoListo(pedidoId) {
             tachados.delete(k);
         }
     });
+
+    // ✅ Marcar como despachado con fecha
+    p.despachado = true;
+    p.fechaDespacho = new Date().toISOString();
+
+    // ✅ ELIMINAR de la lista activa → ASÍ NO VUELVE A APARECER
+    pedidosCocina = pedidosCocina.filter(x => x.gid !== pedidoId);
+
+    // ✅ Guardar lista limpia en Firebase
+    await fbEnviar('pedidosCocina', pedidosCocina);
+
+    // ✅ Guardar en HISTORIAL para no perder el dato
+    const historial = JSON.parse(localStorage.getItem('historialPedidos') || '[]');
+    historial.push(p);
+    localStorage.setItem('historialPedidos', JSON.stringify(historial));
+    await fbEnviar('historialPedidos', historial);
+
+    // ✅ Actualizar pantalla
+    actualizarVistaCocina();
+}
     const faltan = p.items.filter(it => !p.despachos[p.gid + '-' + it.id]);
     if (faltan.length) {
         pendienteLista = pedidoId;
@@ -2253,8 +2275,7 @@ function terminarLista(p) {
     guardarEstado();
 }
 
-setInterval(() => { if (rolActual === 'Cocina') actualizarVistaCocina(); }, 3000);
-
+setInterval(() => { if (rolActual === 'Cocina') actualizarVistaCocina(); }, 1000);
 // ================= PAGO COMBINADO / PARCIAL (2+ FORMAS DE PAGO) =================
 function totalCuentaActual() {
     const lista = carritoActivo();
