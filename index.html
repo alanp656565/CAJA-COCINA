@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>POS - El Manglar de los Cangrejos</title>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#2563eb">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='6' fill='%232563eb'/><text x='12' y='17' font-size='14' text-anchor='middle' fill='white'>P</text></svg>">
 <style>
 :root{--azul:#2563eb;--azul-osc:#1d4ed8;--fondo:#f3f4f6;--borde:#e5e7eb;--texto:#1f2937;--texto-claro:#6b7280;--verde:#059669;--amarillo:#d97706;--rojo:#dc2626;}
@@ -247,6 +251,16 @@ details.acordeon>.acordeon-cuerpo{padding:0 12px 10px;}
 .resumen-jornadas{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:12px;}
 .tarjeta-resumen{grid-column:1/-1;background:var(--azul-suave,#eef4ff);border:1px solid var(--borde);border-radius:10px;padding:10px 12px;font-size:.85rem;}
 
+/* Cuadre ligero para equipo de caja */
+.cuadre-view{padding:14px;max-width:980px;margin:0 auto;}
+.cuadre-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:12px;}
+.cuadre-card{background:white;border:1px solid var(--borde);border-radius:12px;padding:12px;}
+.cuadre-card h3{font-size:.82rem;color:var(--texto-claro);font-weight:600;}
+.cuadre-card .valor{font-size:1.35rem;font-weight:bold;color:var(--azul);margin-top:6px;}
+.panel-mini{background:white;border:1px solid var(--borde);border-radius:12px;padding:12px;margin-bottom:12px;}
+.panel-mini h3{margin-bottom:10px;font-size:.95rem;}
+.categoria-admin-row{display:grid;grid-template-columns:1fr 120px 64px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--borde);font-size:.85rem;}
+
 /* Responsive: monitor amplio, tableta y celular */
 @media (min-width: 1500px) {
     .menu{width:62%;}
@@ -388,6 +402,7 @@ details.acordeon>.acordeon-cuerpo{padding:0 12px 10px;}
         <ul class="tabs">
             <li><button id="tab1" onclick="cambiarVista('caja')" class="tab activo">💳 Caja</button></li>
             <li><button id="tab2" onclick="cambiarVista('cocina')" class="tab">🍳 Cocina</button></li>
+            <li><button id="tab5" onclick="cambiarVista('cuadre')" class="tab">🧾 Cuadre</button></li>
             <li><button id="tab3" onclick="cambiarVista('reportes')" class="tab">📊 Reportes</button></li>
             <li><button id="tab4" onclick="cambiarVista('ajustes')" class="tab">⚙ Ajustes</button></li>
             <li><button id="btn-salir" onclick="cerrarSesion()" class="tab btn-salir">🚪 Salir</button></li>
@@ -618,6 +633,34 @@ details.acordeon>.acordeon-cuerpo{padding:0 12px 10px;}
         </div>
     </div>
 
+    <!-- CUADRE LIGERO: equipo de caja, sin reportes completos de Administrador -->
+    <div id="cuadre" class="vista">
+        <div class="cuadre-view">
+            <h2 style="margin-bottom:14px;">🧾 Caja y Cuadre</h2>
+            <div class="cuadre-grid">
+                <div class="cuadre-card"><h3>Fondo inicial</h3><div class="valor" id="cj-fondo">$0.00</div></div>
+                <div class="cuadre-card"><h3>Ventas del día</h3><div class="valor" id="cj-ventas">$0.00</div></div>
+                <div class="cuadre-card"><h3>Egresos</h3><div class="valor" id="cj-egresos" style="color:var(--rojo);">-$0.00</div></div>
+                <div class="cuadre-card"><h3>Efectivo esperado</h3><div class="valor" id="cj-esperado">$0.00</div></div>
+            </div>
+            <div class="panel-mini">
+                <h3>🧧 Abrir caja / cerrar y cuadrar</h3>
+                <div id="panel-caja-cuadre"></div>
+            </div>
+            <div class="panel-mini">
+                <h3>💸 Registrar egreso de caja</h3>
+                <div class="grupo"><label>Descripción:</label><input type="text" id="cj-desc" placeholder="Ej: Compra de gas, mariscos de emergencia"></div>
+                <div class="grupo"><label>Monto ($):</label><input type="number" id="cj-monto" step="0.01" min="0" placeholder="0.00"></div>
+                <button class="btn btn-rojo" onclick="registrarGastoCuadre()">Registrar egreso</button>
+                <div id="lista-gastos-cj" style="margin-top:10px;font-size:.85rem;"></div>
+            </div>
+            <div class="panel-mini">
+                <h3>🪑 Estado de mesas</h3>
+                <div id="mesas-estado-cj" class="mesa-status"></div>
+            </div>
+        </div>
+    </div>
+
     <!-- AJUSTES -->
     <div id="ajustes" class="vista">
         <div class="ajustes-view">
@@ -636,6 +679,13 @@ details.acordeon>.acordeon-cuerpo{padding:0 12px 10px;}
                 <details class="acordeon">
                     <summary>📋 Menú</summary>
                     <div class="acordeon-cuerpo">
+                        <div style="border:1px dashed var(--borde);border-radius:10px;padding:10px;margin-bottom:12px;">
+                            <strong>➕ Crear categoría del menú</strong>
+                            <div class="grupo"><label>Nombre:</label><input type="text" id="cat-nombre" placeholder="Ej: Mariscos a la plancha"></div>
+                            <div class="grupo"><label>Ícono corto:</label><input type="text" id="cat-icon" maxlength="2" placeholder="🦞"></div>
+                            <button class="btn btn-verde" style="width:100%;" onclick="agregarCategoria()">Crear categoría</button>
+                            <div id="categoria-admin-list" style="margin-top:10px;"></div>
+                        </div>
                         <div style="border:1px dashed var(--borde);border-radius:10px;padding:10px;margin-bottom:12px;">
                             <strong>➕ Agregar plato al menú</strong>
                             <div class="grupo"><label>Categoría:</label><select id="np-cat"></select></div>
@@ -707,6 +757,9 @@ details.acordeon>.acordeon-cuerpo{padding:0 12px 10px;}
                         </div>
                         <div class="grupo">
                             <label class="toggle" style="font-weight:bold;"><input type="checkbox" id="lote-toggle" checked> Agrupar platos duplicados en Producción en Lote (On/Off)</label>
+                        </div>
+                        <div class="grupo">
+                            <label class="toggle" style="font-weight:bold;"><input type="checkbox" id="kds-sonido" checked> 🔔 Sonido al recibir una comanda nueva</label>
                         </div>
                         <button onclick="guardarKds()" class="btn btn-azul" style="width:100%;">💾 Guardar Configuración de Cocina</button>
                     </div>
@@ -1002,7 +1055,7 @@ details.acordeon>.acordeon-cuerpo{padding:0 12px 10px;}
 
 <script>
 // ================= DATOS MAESTROS =================
-const CATEGORIAS = [
+let CATEGORIAS = [
     {id:'entradas',    nombre:'Entradas',      icon:'🥟', color:'#fef3c7'},
     {id:'especialidades',nombre:'Especialidades',icon:'🦀', color:'#ffedd5'},
     {id:'arroces',    nombre:'Arroces',      icon:'🍚', color:'#fef9c7'},
@@ -1188,6 +1241,7 @@ let pagosParciales = [];     // #2 pagos combinados del bill actual
 let horarioPrecios = {almuerzoDia:null, almuerzoNoche:null, nocheRecargo:0, feriadoRecargo:0, feriados:[]};
 let ticketEnCurso = null;    // último pedido para reimprimir
 let ajustesImpresion = {auto: true, copias: 1};
+let sonidoComanda = true;
 
 function exenta(categoria) { return exentasEmpaque.includes(categoria); }
 
@@ -1206,6 +1260,7 @@ function guardarEstado() {
             exentas: exentasEmpaque
         },
         menuCfg: menuCfg,
+        categorias: CATEGORIAS,
         usuarios: usuarios,
         gid: idGlobal,
         num: numDiario,
@@ -1215,7 +1270,8 @@ function guardarEstado() {
         clientes: clientes,
         caja: caja,
         horario: horarioPrecios,
-        impresion: ajustesImpresion
+        impresion: ajustesImpresion,
+        sonido: sonidoComanda
     };
     try { localStorage.setItem(LS_ESTADO, JSON.stringify(datos)); } catch(e) {}
     subirFirebase();
@@ -1264,12 +1320,15 @@ function cargarEstado() {
             caja = d.caja || null;
             if (d.horario) horarioPrecios = Object.assign(horarioPrecios, d.horario);
             if (d.impresion) ajustesImpresion = Object.assign(ajustesImpresion, d.impresion);
+            if (Array.isArray(d.categorias) && d.categorias.length) CATEGORIAS = d.categorias;
+            if (typeof d.sonido === 'boolean') sonidoComanda = d.sonido;
         }
     } catch(e) {}
     try { historialJornadas = JSON.parse(localStorage.getItem(LS_JORNADAS)) || []; } catch(e) {}
 }
 
 // ================= FIREBASE: SYNC MULTIDISPOSITIVO =================
+const FIREBASE_URL = "https://caja-cocina-cdc89-default-rtdb.firebaseio.com";
 let fbDb = null;
 let fbSyncing = false;
 function initFirebase() {
@@ -1306,32 +1365,63 @@ function snapshotEstado() {
     menuItems.forEach(p => { menuCfg[p.id] = {categoria:p.categoria, nombre:p.nombre, precio:p.precio, tiempo:p.tiempo, activo:p.activo, stock:p.stock, eliminado:!!p.eliminado}; });
     return {
         ventas: historialVentas, gastos: gastos, usuarios: usuarios, menuCfg: menuCfg,
+        categorias: CATEGORIAS,
         pedidos: pedidosCocina,
         gid: idGlobal, num: numDiario,
         ajustes: {amarillo: tiempoLimiteAmarillo, rojo: tiempoLimiteRojo, lote: loteHabilitado, empq: valorEmpaque, exentas: exentasEmpaque},
         insumos: insumos, recetas: recetas, proveedores: proveedores, clientes: clientes,
-        caja: caja, horario: horarioPrecios, impresion: ajustesImpresion, ts: Date.now()
+        caja: caja, horario: horarioPrecios, impresion: ajustesImpresion, sonido: sonidoComanda, ts: Date.now()
     };
 }
+async function subirFirebaseREST() {
+    if (fbSyncing) return;
+    fbSyncing = true;
+    try {
+        await fetch(FIREBASE_URL + '/caja-cocina/estado.json', {
+            method: 'PUT',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(snapshotEstado())
+        });
+    } catch(e) {}
+    setTimeout(() => { fbSyncing = false; }, 400);
+}
 function subirFirebase() {
-    if (!fbDb || fbSyncing) return;
+    if (fbSyncing) return;
+    if (!fbDb) { subirFirebaseREST(); return; }
     try {
         fbSyncing = true;
         const p = fbDb.ref('caja-cocina/estado').set(snapshotEstado());
-        if (p && p.then) p.then(() => {}, () => {}).finally(() => { fbSyncing = false; });
-        else fbSyncing = false;
-    } catch(e) { fbSyncing = false; }
+        if (p && p.then) {
+            p.then(() => {}, () => subirFirebaseREST())
+             .finally(() => { fbSyncing = false; });
+        } else fbSyncing = false;
+    } catch(e) { subirFirebaseREST(); }
+}
+async function pollFirebaseEstado() {
+    if (fbSyncing) return;
+    try {
+        const res = await fetch(FIREBASE_URL + '/caja-cocina/estado.json', {cache: 'no-store'});
+        if (!res.ok) return;
+        const d = await res.json();
+        if (d && !fbSyncing) aplicarRemoto(d);
+    } catch(e) {}
 }
 function subirJornadasFirebase() {
     if (!fbDb) return;
     try { fbDb.ref('caja-cocina/jornadas').set(historialJornadas); } catch(e) {}
 }
 function aplicarMenuCfgRemoto(cfg) {
+    const nuevos = [];
     Object.entries(cfg || {}).forEach(([idStr, c]) => {
-        const p = menuItems.find(x => x.id === parseInt(idStr, 10));
-        if (!p) return;
+        const id = parseInt(idStr, 10);
+        const p = menuItems.find(x => x.id === id);
+        if (!p) {
+            nuevos.push({id:id, categoria:c.categoria || 'entradas', nombre:c.nombre || 'Plato', precio:c.precio || 0, tiempo:c.tiempo || 10, stock:(c.stock === undefined ? null : c.stock), activo:c.activo !== false, eliminado:!!c.eliminado});
+            return;
+        }
         ['categoria','nombre','precio','tiempo','activo','stock','eliminado'].forEach(k => { if (c[k] !== undefined) p[k] = c[k]; });
     });
+    if (nuevos.length) menuItems = menuItems.concat(nuevos);
 }
 function aplicarRemoto(d) {
     fbSyncing = true;
@@ -1357,9 +1447,12 @@ function aplicarRemoto(d) {
         if (d.caja) caja = d.caja;
         if (d.horario) horarioPrecios = Object.assign(horarioPrecios, d.horario);
         if (d.impresion) ajustesImpresion = Object.assign(ajustesImpresion, d.impresion);
-        renderAjustesImpresion();
+        if (Array.isArray(d.categorias) && d.categorias.length) CATEGORIAS = d.categorias;
+        if (typeof d.sonido === 'boolean') sonidoComanda = d.sonido;
+        renderAjustesImpresion(); actualizarSonidoKds();
         renderInventario(); renderInsumos(); renderRecetasAdmin(); renderProveedores(); renderClientes(); renderCajaPanel();
-        actualizarReportes(); actualizarCarrito(); actualizarVistaCocina(); renderMesasEstado();
+        renderMenuAdmin(); renderExentas(); cargarCategoria(categoriaActiva);
+        actualizarReportes(); actualizarCarrito(); actualizarVistaCocina(); renderMesasEstado(); actualizarPanelCaja();
     } finally { setTimeout(() => { fbSyncing = false; }, 400); }
 }
 
@@ -1370,8 +1463,10 @@ window.onload = function() {
     document.getElementById('t-rojo').value = tiempoLimiteRojo;
     document.getElementById('lote-toggle').checked = loteHabilitado;
     document.getElementById('cfg-empq').value = valorEmpaque;
+    actualizarSonidoKds();
     renderExentas();
     renderMenuAdmin();
+    renderCategoriaAdmin();
     renderInventario();
     renderUsuarios();
     renderHistorialJornadas();
@@ -1386,6 +1481,8 @@ window.onload = function() {
     generarMesas();
     actualizarReportes();
     initFirebase();
+    pollFirebaseEstado();
+    setInterval(pollFirebaseEstado, 3500);
 };
 
 // ================= LOGIN Y ROLES =================
@@ -1414,13 +1511,14 @@ function ingresarAlSistema(rol) {
     document.getElementById('login').style.display = 'none';
     document.getElementById('main').style.display = 'block';
     document.body.classList.toggle('solo-cocina', rol === 'Cocina');
+    if (rol === 'Cocina') desbloquearAudioKds();
     document.getElementById('barra').style.display = rol === 'Cocina' ? 'none' : 'flex';
     const visibles = {
-        'Admin':  ['tab1','tab2','tab3','tab4'],
-        'Salon':  ['tab1','tab2'],
+        'Admin':  ['tab1','tab2','tab5','tab3','tab4'],
+        'Salon':  ['tab1','tab2','tab5'],
         'Cocina': ['tab2']
     }[rol] || [];
-    ['tab1','tab2','tab3','tab4'].forEach(id => {
+    ['tab1','tab2','tab3','tab4','tab5'].forEach(id => {
         document.getElementById(id).style.display = visibles.includes(id) ? 'inline-block' : 'none';
     });
     document.getElementById('btn-salir').style.display = 'inline-block';
@@ -1438,7 +1536,7 @@ function cerrarSesion() {
         document.getElementById('barra').style.display = 'flex';
         document.getElementById('main').style.display = 'none';
         document.getElementById('pin-input').value = '';
-        ['tab1','tab2','tab3','tab4'].forEach(id => {
+        ['tab1','tab2','tab3','tab4','tab5'].forEach(id => {
             document.getElementById(id).style.display = 'inline-block';
         });
         document.getElementById('btn-cocina-inicio').style.display = 'none';
@@ -1449,17 +1547,18 @@ function cerrarSesion() {
 
 // ================= NAVEGACIÓN =================
 function cambiarVista(vista) {
-    const permitidas = rolActual === 'Admin'  ? ['caja','cocina','reportes','ajustes']
-                    : rolActual === 'Salon' ? ['caja','cocina']
+    const permitidas = rolActual === 'Admin'  ? ['caja','cocina','cuadre','reportes','ajustes']
+                    : rolActual === 'Salon' ? ['caja','cocina','cuadre']
                     : rolActual === 'Cocina' ? ['cocina'] : [];
     if (!permitidas.includes(vista)) return;
     document.querySelectorAll('.vista').forEach(v => v.classList.remove('activa'));
     document.querySelectorAll('.tab').forEach(t => t.classList.remove('activo'));
     document.getElementById(vista).classList.add('activa');
-    const tabMap = {'caja':'tab1','cocina':'tab2','reportes':'tab3','ajustes':'tab4'};
+    const tabMap = {'caja':'tab1','cocina':'tab2','cuadre':'tab5','reportes':'tab3','ajustes':'tab4'};
     document.getElementById(tabMap[vista]).classList.add('activo');
     if (vista === 'caja' && rolActual === 'Salon' && !usuarioActual) abrirModalFirma();
     if (vista === 'cocina') actualizarVistaCocina();
+    if (vista === 'cuadre') actualizarPanelCaja();
     if (vista === 'reportes') actualizarReportes();
 }
 
@@ -1498,10 +1597,91 @@ function actualizarChipFirma() {
     chip.textContent = usuarioActual ? `👤 ${usuarioActual.nombre} (${usuarioActual.inicial})` : '👤 Sin firma';
 }
 
+// ================= SONIDO DE COMANDA NUEVA =================
+let audioCtxKds = null;
+let gidsComandaVistas = new Set();
+function actualizarSonidoKds() {
+    const cb = document.getElementById('kds-sonido');
+    if (cb) cb.checked = sonidoComanda;
+}
+function desbloquearAudioKds() {
+    try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        audioCtxKds = audioCtxKds || new Ctx();
+        if (audioCtxKds.state === 'suspended') audioCtxKds.resume();
+    } catch(e) {}
+}
+function reproducirSonidoNuevaComanda() {
+    if (!sonidoComanda) return;
+    try {
+        desbloquearAudioKds();
+        if (!audioCtxKds) return;
+        const notas = [[880, 0], [1174.66, 0.16], [880, 0.32]];
+        notas.forEach(([freq, inicio]) => {
+            const osc = audioCtxKds.createOscillator();
+            const ganancia = audioCtxKds.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = freq;
+            ganancia.gain.setValueAtTime(0.0001, audioCtxKds.currentTime + inicio);
+            ganancia.gain.exponentialRampToValueAtTime(0.22, audioCtxKds.currentTime + inicio + 0.03);
+            ganancia.gain.exponentialRampToValueAtTime(0.0001, audioCtxKds.currentTime + inicio + 0.14);
+            osc.connect(ganancia); ganancia.connect(audioCtxKds.destination);
+            osc.start(audioCtxKds.currentTime + inicio);
+            osc.stop(audioCtxKds.currentTime + inicio + 0.16);
+        });
+    } catch(e) {}
+}
+function revisarNuevasComandas(pendientes) {
+    const gids = new Set(pendientes.map(p => p.gid));
+    if (rolActual === 'Cocina' && gidsComandaVistas.size) {
+        const nuevas = [...gids].filter(g => !gidsComandaVistas.has(g));
+        if (nuevas.length) reproducirSonidoNuevaComanda();
+    }
+    gidsComandaVistas = gids;
+}
+
 // ================= MENÚ Y CARRITO =================
 function getIconoCategoria(id) {
     const c = CATEGORIAS.find(x => x.id === id);
     return c ? c.icon : '🍽';
+}
+function slugCategoria(nombre) {
+    return nombre.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'categoria';
+}
+function renderCategoriaAdmin() {
+    const cont = document.getElementById('categoria-admin-list');
+    if (!cont) return;
+    cont.innerHTML = CATEGORIAS.map(c => `
+        <div class="categoria-admin-row">
+            <span>${c.icon} <strong>${c.nombre}</strong></span>
+            <small>${menuItems.filter(p => !p.eliminado && p.categoria === c.id).length} plato(s)</small>
+            <button class="btn btn-rojo" style="padding:3px 8px;font-size:.72rem;" onclick="eliminarCategoria('${c.id}')">🗑️</button>
+        </div>`).join('');
+}
+function agregarCategoria() {
+    const nombre = (document.getElementById('cat-nombre').value || '').trim();
+    const icono = (document.getElementById('cat-icon').value || '🍽').trim().slice(0, 2) || '🍽';
+    if (!nombre) { alert('Escriba el nombre de la categoría.'); return; }
+    const id = slugCategoria(nombre);
+    if (CATEGORIAS.some(c => c.id === id)) { alert('Esa categoría ya existe.'); return; }
+    CATEGORIAS.push({id: id, nombre: nombre, icon: icono, color: '#f3f4f6'});
+    document.getElementById('cat-nombre').value = '';
+    document.getElementById('cat-icon').value = '';
+    guardarEstado();
+    renderMenuAdmin(); renderCategoriaAdmin(); renderExentas(); cargarCategoria(categoriaActiva);
+    alert('✅ Categoría creada: ' + nombre);
+}
+function eliminarCategoria(id) {
+    const usos = menuItems.filter(p => !p.eliminado && p.categoria === id).length;
+    if (usos) { alert('No se puede eliminar: tiene ' + usos + ' plato(s) asignado(s).'); return; }
+    const cat = CATEGORIAS.find(c => c.id === id);
+    if (!cat) return;
+    if (!confirm('¿Eliminar la categoría "' + cat.nombre + '"?')) return;
+    CATEGORIAS = CATEGORIAS.filter(c => c.id !== id);
+    if (categoriaActiva === id) categoriaActiva = (CATEGORIAS[0] && CATEGORIAS[0].id) || 'entradas';
+    guardarEstado();
+    renderMenuAdmin(); renderCategoriaAdmin(); renderExentas(); cargarCategoria(categoriaActiva);
 }
 function nombreCorto(nombre) { return nombre.replace(/\s*\([^)]*\)\s*/g, '').trim(); }
 function detalleLargo(nombre) { const m = nombre.match(/\(([^)]*)\)/); return m ? m[1] : ''; }
@@ -1883,6 +2063,7 @@ function badgeEmpaqueKDS(it, mesa) {
 function actualizarVistaCocina() {
     const cola = document.getElementById('cola-cocina');
     const pendientes = pedidosCocina.filter(p => !p.horaFin);
+    revisarNuevasComandas(pendientes);
     if (pendientes.length === 0) {
         cola.innerHTML = '<p style="color:var(--texto-claro);">Sin comandas en cola</p>';
         actualizarLote();
@@ -2422,7 +2603,7 @@ function abrirCaja() {
     caja = {fondo: fondo, apertura: new Date().toISOString(), abiertoPor: usuarioActual ? usuarioActual.inicial : 'Admin',
             movimientos: [{ts: new Date().toISOString(), tipo: 'apertura', monto: fondo, usuario: usuarioActual ? usuarioActual.inicial : 'Admin', comento: 'Apertura de caja (fondo de cambio)'}],
             cerrado: false, cierreReal: null};
-    renderCajaPanel(); guardarEstado();
+    renderCajaPanel(); actualizarPanelCaja(); guardarEstado();
     alert('🧧 Caja abierta con fondo de $' + fondo.toFixed(2) + '. Solo el cajero firmado puede cobrar durante el turno.');
 }
 function cerrarCaja() {
@@ -2439,12 +2620,12 @@ function cerrarCaja() {
     caja.diferencia = dif;
     caja.cierreComentario = comento;
     registrarMovimientoCaja('cierre', real, 'Cierre de cierre · diferencia ' + (dif >= 0 ? '+' : '') + '$' + dif.toFixed(2) + (comento ? ' · ' + comento : ''));
-    renderCajaPanel(); guardarEstado();
+    renderCajaPanel(); actualizarPanelCaja(); guardarEstado();
     alert('🧧 CUADRE DE CIERRE DE CAJA\nDebería haber: $' + esperado.toFixed(2) + '\nHay: $' + real.toFixed(2) + '\nDiferencia: ' + (dif >= 0 ? '+' : '') + '$' + dif.toFixed(2) + (comento ? '\nComentario: ' + comento : ''));
 }
 function renderCajaPanel() {
-    const cont = document.getElementById('panel-caja');
-    if (!cont) return;
+    const targets = ['panel-caja', 'panel-caja-cuadre'].map(id => document.getElementById(id)).filter(Boolean);
+    if (!targets.length) return;
     const fondo = caja ? caja.fondo : 0;
     const cobro = ventasDelDia();
     const eg = totalEgresos();
@@ -2458,7 +2639,7 @@ function renderCajaPanel() {
     }
     const movs = (caja && caja.movimientos || []).slice().reverse().slice(0, 15).map(m =>
         `<div style="font-size:.8rem;padding:4px 0;border-bottom:1px dashed var(--borde);">${new Date(m.ts).toLocaleString()} · ${m.tipo} · ${m.usuario} · $${m.monto.toFixed(2)}${m.comento ? ' · ' + m.comento : ''}</div>`).join('');
-    cont.innerHTML = `<table class="tabla-mini"><tbody>
+    const htmlCuadre = `<table class="tabla-mini"><tbody>
         <tr><td>Fondo inicial (fondo de cambio)</td><td><strong>$${fondo.toFixed(2)}</strong></td></tr>
         <tr><td>Cobro del día (ventas válidas)</td><td>$${cobro.toFixed(2)}</td></tr>
         <tr><td>Egresos del día</td><td style="color:var(--rojo);">-$${eg.toFixed(2)}</td></tr>
@@ -2469,6 +2650,18 @@ function renderCajaPanel() {
         </div>
         <strong style="font-size:.85rem;">Historial de movimientos de caja:</strong>
         <div style="max-height:180px;overflow-y:auto;margin-top:6px;">${movs || '<small style="color:var(--texto-claro);">Sin movimientos todavía.</small>'}</div>`;
+    targets.forEach(cont => { cont.innerHTML = htmlCuadre; });
+}
+function actualizarPanelCaja() {
+    renderCajaPanel(); renderGastos(); renderMesasEstado();
+    const setTexto = (id, valor, negativo) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = (negativo ? '-' : '') + '$' + Math.max(0, valor || 0).toFixed(2);
+    };
+    setTexto('cj-fondo', caja ? caja.fondo : 0);
+    setTexto('cj-ventas', ventasDelDia());
+    setTexto('cj-egresos', totalEgresos(), true);
+    setTexto('cj-esperado', esperadoCaja());
 }
 
 // ================= REPORTES NUEVOS: HORAS, COMPARATIVO, RANKING =================
@@ -2560,6 +2753,11 @@ function registrarGasto() {
 }
 function registrarGastoCaja() {
     registrarGastoBase(document.getElementById('eg-desc').value.trim(), parseFloat(document.getElementById('eg-monto').value), ['eg-desc', 'eg-monto']);
+    actualizarPanelCaja();
+}
+function registrarGastoCuadre() {
+    registrarGastoBase(document.getElementById('cj-desc').value.trim(), parseFloat(document.getElementById('cj-monto').value), ['cj-desc', 'cj-monto']);
+    actualizarPanelCaja();
 }
 function renderGastos() {
     const rows = gastos.length === 0
@@ -2568,7 +2766,7 @@ function renderGastos() {
         <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--borde);font-size:.85rem;">
             <span>${g.desc}</span><span style="color:var(--rojo);font-weight:bold;">-$${g.monto.toFixed(2)}</span>
         </div>`).join('');
-    ['lista-gastos', 'lista-gastos-caja'].forEach(id => {
+    ['lista-gastos', 'lista-gastos-caja', 'lista-gastos-cj'].forEach(id => {
         const cont = document.getElementById(id);
         if (cont) cont.innerHTML = rows;
     });
@@ -2653,6 +2851,7 @@ function actualizarReportes() {
     renderComparativo();
     rankPlatos();
     renderCajaPanel();
+    actualizarPanelCaja();
 }
 
 function datosPeriodo(periodo) {
@@ -2709,8 +2908,8 @@ function renderProductividad(ventas) {
 }
 
 function renderMesasEstado() {
-    const cont = document.getElementById('mesas-estado');
-    if (!cont) return;
+    const targets = ['mesas-estado', 'mesas-estado-cj'].map(id => document.getElementById(id)).filter(Boolean);
+    if (!targets.length) return;
     const ahora = Date.now();
     let html = '';
     for (let n = 1; n <= 14; n++) {
@@ -2726,7 +2925,7 @@ function renderMesasEstado() {
                 ? `<span class="mesa-tiempo">⏱ ${mins} min ocupada(s)</span><br>${pend.length} comanda(s)<br><button class="btn-mini gris" onclick="liberarMesa(${n})">🪑 Mesa Desocupada</button>`
                 : '🟢 Libre') + '</div>';
     }
-    cont.innerHTML = html;
+    targets.forEach(cont => { cont.innerHTML = html; });
 }
 function liberarMesa(n) {
     const afectadas = pedidosCocina.filter(p => !p.horaFin && String(p.mesa).includes('Mesa ' + n));
@@ -3049,9 +3248,10 @@ function confirmarReset() {
 // ================= AJUSTES: MANTENIMIENTO DE MENÚ =================
 function renderMenuAdmin() {
     const sel = document.getElementById('np-cat');
-    if (sel && !sel.options.length) {
+    if (sel) {
         sel.innerHTML = CATEGORIAS.map(c => `<option value="${c.id}">${c.icon} ${c.nombre}</option>`).join('');
     }
+    renderCategoriaAdmin();
     const activos = menuItems.filter(p => !p.eliminado);
     document.getElementById('menu-admin-list').innerHTML = activos.map(p => `
         <div class="admin-row">
@@ -3170,6 +3370,7 @@ function guardarKds() {
     tiempoLimiteAmarillo = parseInt(document.getElementById('t-amarillo').value) || 10;
     tiempoLimiteRojo = parseInt(document.getElementById('t-rojo').value) || 17;
     loteHabilitado = document.getElementById('lote-toggle').checked;
+    sonidoComanda = document.getElementById('kds-sonido').checked;
     localStorage.setItem('tiempoAmarillo', tiempoLimiteAmarillo);
     localStorage.setItem('tiempoRojo', tiempoLimiteRojo);
     guardarEstado();
