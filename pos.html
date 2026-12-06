@@ -449,9 +449,10 @@ function confirmarPedido() {
     localStorage.setItem('pos_pedidos', JSON.stringify(pedidosLocales));
     
     // Enviar a Cocina via Firebase
-    if (window.enviarACocina) {
-        window.enviarACocina(nuevoPedido);
-    }
+if (window.enviarACocina) {
+    window.enviarACocina(nuevoPedido);
+    console.log("📤 Pedido enviado a Firebase:", nuevoPedido.id);
+}
     
     // Limpiar carrito
     carrito = [];
@@ -628,9 +629,8 @@ window.activarEscuchaFirebase = function() {
 // Iniciar escucha automáticamente al cargar
 document.addEventListener('DOMContentLoaded', () => {
   setTimeout(() => {
-    if (usuarioActual?.rol === 'Cocina') {
-      window.activarEscuchaFirebase();
-    }
+    // Siempre escuchar, aunque aún no haya sesión iniciada
+    window.activarEscuchaFirebase();
   }, 500);
 });
 </script>
