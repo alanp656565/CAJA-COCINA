@@ -1,1375 +1,664 @@
-<!-- © 2026 El Manglar de los Cangrejos — Todos los Derechos Reservados | Uso interno únicamente | No distribuir ni vender sin autorización -->
+<!-- © 2026 El Manglar de los Cangrejos — Todos los Derechos Reservados | Uso interno únicamente | No distribuir ni vender sin autorización --<!-- PARTE 1 INICIO -->
 <!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>POS - El Manglar de los Cangrejos</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='6' fill='%232563eb'/><text x='12' y='17' font-size='14' text-anchor='middle' fill='white'>P</text></svg>">
+<title>🦀 El Manglar de los Cangrejos — POS</title>
 <style>
-:root{--azul:#2563eb;--azul-osc:#1d4ed8;--fondo:#f3f4f6;--borde:#e5e7eb;--texto:#1f2937;--texto-claro:#6b7280;--verde:#059669;--amarillo:#d97706;--rojo:#dc2626;}
+:root{--azul:#2563eb;--azul-osc:#1d4ed8;--fondo:#f3f4f6;--borde:#e5e7eb;--texto:#1f2937;--texto-claro:#6b7280;--verde:#059669;--amarillo:#d97706;--rojo:#dc2626;--rosa:#db2777;--morado:#7c3aed;}
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif;}
 body{background:var(--fondo);color:var(--texto);height:100vh;overflow:hidden;}
 
-/* LOGIN */
-.login{position:fixed;inset:0;background:white;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;}
-.login h2{color:var(--azul);margin-bottom:10px;font-size:1.8rem;}
-.login p{color:var(--texto-claro);margin-bottom:30px;}
-.grid-roles{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;max-width:550px;width:100%;}
+/* === PANTALLA DE INICIO === */
+.pantalla-inicio{position:fixed;inset:0;background:white;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;}
+.pantalla-inicio h1{color:var(--azul);font-size:2rem;margin-bottom:10px;}
+.pantalla-inicio p{color:var(--texto-claro);margin-bottom:40px;}
+.grid-roles{display:grid;grid-template-columns:repeat(3,1fr);gap:25px;max-width:600px;width:100%;}
 .btn-rol{background:white;border:2px solid var(--borde);border-radius:16px;padding:30px 15px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:10px;font-size:1rem;font-weight:bold;transition:all .2s;}
 .btn-rol:hover{border-color:var(--azul);transform:translateY(-3px);}
 .btn-rol span{font-size:2.5rem;}
 
-/* MODAL PIN */
-.modal-pin{display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:white;border:1px solid var(--borde);padding:25px;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.1);z-index:10000;width:320px;}
-.modal-pin h3{margin-bottom:15px;text-align:center;}
-.input-pin{width:100%;padding:12px;border:2px solid var(--borde);border-radius:8px;text-align:center;font-size:1.5rem;letter-spacing:8px;margin-bottom:15px;}
-.grid-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
-.btn{padding:10px 15px;border:none;border-radius:8px;font-weight:bold;cursor:pointer;}
-.btn-azul{background:var(--azul);color:white;}
-.btn-azul:hover{background:var(--azul-osc);}
-.btn-gris{background:var(--borde);color:var(--texto);}
-.btn-rojo{background:var(--rojo);color:white;}
+/* === MODAL PIN === */
+.modal-pin{display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:white;padding:30px;border-radius:12px;box-shadow:0 5px 20px rgba(0,0,0,0.2);z-index:10000;width:340px;}
+.modal-pin h3{text-align:center;margin-bottom:15px;}
+.modal-pin input{width:100%;padding:12px;border:2px solid var(--borde);border-radius:8px;text-align:center;font-size:1.2rem;margin-bottom:15px;}
+.modal-botones{display:flex;gap:10px;}
+.btn{flex:1;padding:10px;border:none;border-radius:8px;font-weight:bold;cursor:pointer;}
+.btn-cancelar{background:var(--borde);}
+.btn-aceptar{background:var(--azul);color:white;}
 
-/* BARRA SUPERIOR */
-.barra{background:var(--azul);color:white;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;}
-.barra h1{font-size:1.2rem;}
-.tabs{display:flex;gap:8px;list-style:none;}
-.tab{background:rgba(255,255,255,.1);color:white;border:none;padding:8px 16px;border-radius:8px;cursor:pointer;font-weight:bold;}
-.tab.activo{background:white;color:var(--azul);}
-.btn-salir{background:var(--rojo);}
+/* === BARRA SUPERIOR === */
+.barra-superior{display:none;background:var(--azul);color:white;padding:12px 20px;justify-content:space-between;align-items:center;}
+.barra-superior h2{font-size:1.1rem;}
+.nav-tabs{display:flex;gap:8px;}
+.nav-tab{background:rgba(255,255,255,.1);color:white;border:none;padding:8px 14px;border-radius:6px;cursor:pointer;font-weight:bold;}
+.nav-tab.activo{background:white;color:var(--azul);}
+.btn-cerrar{background:var(--rojo);color:white;border:none;padding:8px 15px;border-radius:6px;cursor:pointer;font-weight:bold;}
 
-/* VISTAS */
-.contenido{height:calc(100vh - 52px);overflow:hidden;}
-.vista{display:none;width:100%;height:100%;overflow:auto;}
+/* === CONTENEDOR DE VISTAS === */
+.contenedor-vistas{display:none;height:calc(100vh - 56px);overflow:hidden;}
+.vista{display:none;padding:20px;height:100%;overflow-y:auto;}
 .vista.activa{display:block;}
-.oculto{display:none!important;}
 
-/* CAJA */
-.caja-layout{display:flex;height:100%;}
-.menu{width:65%;padding:20px;overflow-y:auto;}
-.carrito{width:35%;background:white;border-left:1px solid var(--borde);display:flex;flex-direction:column;height:100%;}
-.cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-bottom:20px;}
-.btn-cat{border:2px solid transparent;border-radius:10px;padding:12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;font-weight:bold;transition:all .15s;}
-.btn-cat.activa{border-color:var(--azul);background:#eff6ff;}
-.btn-cat span{font-size:1.5rem;}
-.platos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:15px;}
-.plato-card{background:white;border-radius:12px;border:1px solid var(--borde);padding:12px;cursor:pointer;transition:transform .15s;}
-.plato-card:hover{transform:scale(1.02);}
-.plato-card h4{font-size:.9rem;margin-bottom:5px;}
-.plato-card .precio{font-weight:bold;color:var(--azul);font-size:1.1rem;}
-.plato-icon{font-size:2.5rem;text-align:center;margin-bottom:8px;}
-
-/* CARRITO */
-.carrito-head{padding:15px;border-bottom:1px solid var(--borde);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;}
+/* === VISTA CAJA / SALÓN === */
+.caja-layout{display:flex;gap:20px;height:100%;}
+.area-menu{width:65%;}
+.area-carrito{width:35%;background:white;border-radius:12px;padding:15px;display:flex;flex-direction:column;}
+.categorias{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;}
+.btn-categoria{border:2px solid transparent;background:#f9fafb;padding:10px 16px;border-radius:8px;cursor:pointer;font-weight:bold;}
+.btn-categoria.activa{border-color:var(--azul);background:#eff6ff;}
+.grid-platos{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;}
+.tarjeta-plato{background:white;border-radius:10px;padding:12px;cursor:pointer;border:1px solid var(--borde);}
+.tarjeta-plato h4{font-size:.9rem;margin-bottom:5px;}
+.tarjeta-plato .precio{font-weight:bold;color:var(--azul);font-size:1.1rem;}
+.carrito-titulo{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;}
 .btn-vaciar{background:none;border:none;color:var(--rojo);cursor:pointer;font-weight:bold;}
-.btn-espera{background:#fffbeb;border:1px solid var(--amarillo);color:var(--amarillo);border-radius:8px;padding:6px 10px;font-size:.8rem;font-weight:bold;cursor:pointer;}
-.carrito-items{flex:1;padding:15px;overflow-y:auto;}
-.item-row{display:flex;justify-content:space-between;align-items:center;padding:10px;background:var(--fondo);border-radius:8px;margin-bottom:8px;}
-.cant-controls{display:flex;align-items:center;gap:8px;}
-.btn-cant{width:24px;height:24px;border:none;background:var(--borde);border-radius:50%;cursor:pointer;font-weight:bold;}
-.carrito-foot{padding:15px;border-top:1px solid var(--borde);background:#f9fafb;}
-.fila-total{display:flex;justify-content:space-between;padding:8px 0;font-size:.95rem;}
-.fila-total.grande{font-size:1.2rem;font-weight:bold;border-top:2px solid var(--borde);padding-top:12px;margin-top:4px;}
-.btn-pendiente{width:100%;background:var(--amarillo);color:white;border:none;padding:12px;border-radius:8px;font-weight:bold;cursor:pointer;margin:10px 0;}
-.pago-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px;}
-.btn-pago{border:none;padding:12px 6px;border-radius:8px;color:white;font-weight:bold;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.8rem;}
-.btn-efectivo{background:var(--verde);}
-.btn-tarjeta{background:var(--azul);}
-.btn-transf{background:#7c3aed;}
-.btn-deuna{background:#db2777;}
-.switch-llevar{display:flex;justify-content:space-between;align-items:center;padding:10px;background:#fef9c3;border-radius:8px;margin-bottom:10px;}
+.item-pedido{display:flex;justify-content:space-between;align-items:center;padding:10px;background:var(--fondo);border-radius:6px;margin-bottom:8px;}
+.cantidad-controles{display:flex;align-items:center;gap:8px;}
+.btn-cant{width:26px;height:26px;border:none;background:var(--borde);border-radius:50%;cursor:pointer;font-weight:bold;}
+.carrito-total{margin-top:auto;padding-top:15px;border-top:1px solid var(--borde);}
+.fila-total{display:flex;justify-content:space-between;padding:6px 0;}
+.fila-total.grande{font-size:1.3rem;font-weight:bold;border-top:2px solid var(--borde);padding-top:10px;margin-top:4px;}
+.btn-pagar{width:100%;background:var(--verde);color:white;border:none;padding:14px;border-radius:8px;font-size:1.1rem;font-weight:bold;cursor:pointer;margin-top:15px;}
+.check-llevar{margin-bottom:12px;display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:bold;}
 
-/* MODALES */
-.modal-fondo{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:998;align-items:center;justify-content:center;}
-.modal-box{background:white;border-radius:16px;padding:25px;max-width:450px;width:90%;max-height:85vh;overflow-y:auto;}
-.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;}
-.btn-cerrar{background:none;border:none;font-size:1.5rem;cursor:pointer;}
-.mesas-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:15px;}
-.btn-mesa{border:2px solid var(--borde);background:white;padding:15px;border-radius:8px;cursor:pointer;font-weight:bold;}
-.btn-mesa.activa{border-color:var(--azul);background:#eff6ff;}
-.bancos-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;}
-.btn-banco{border:1px solid var(--borde);background:white;padding:15px;border-radius:8px;cursor:pointer;font-weight:bold;text-align:center;}
-.btn-banco:hover{border-color:#7c3aed;background:#f5f3ff;}
-.fila-espera{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px;border:1px solid var(--borde);border-radius:8px;margin-bottom:10px;}
+/* === VISTA COCINA === */
+.pedidos-cocina{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:15px;}
+.tarjeta-pedido{background:white;border-radius:10px;border-top:6px solid var(--azul);padding:15px;box-shadow:0 2px 6px rgba(0,0,0,.08);}
+.tarjeta-pedido.tiempo-alerta{border-top-color:var(--amarillo);}
+.tarjeta-pedido.tiempo-vencido{border-top-color:var(--rojo);}
+.tarjeta-pedido h4{margin-bottom:10px;display:flex;justify-content:space-between;}
+.hora-pedido{font-size:.8rem;color:var(--texto-claro);font-weight:normal;}
+.lista-items{margin-bottom:12px;}
+.item-cocina{padding:4px 0;border-bottom:1px solid var(--fondo);}
+.btn-listo{width:100%;background:var(--verde);color:white;border:none;padding:8px;border-radius:6px;cursor:pointer;font-weight:bold;}
+.sonido-aviso{display:none;}
 
-/* COCINA */
-.cocina-view{padding:20px;height:100%;overflow-y:auto;}
-.cola{display:flex;gap:20px;overflow-x:auto;padding-bottom:20px;}
-.ticket-kds{min-width:260px;background:white;border-radius:12px;border-top:8px solid #9ca3af;padding:0;flex-shrink:0;}
-.ticket-kds.verde{border-top-color:var(--verde);background:#f0fdf4;}
-.ticket-kds.amarillo{border-top-color:var(--amarillo);background:#fffbeb;}
-.ticket-kds.rojo{border-top-color:var(--rojo);background:#fef2f2;animation:parpadeo 1.5s infinite;}
-@keyframes parpadeo{50%{box-shadow:0 0 12px rgba(220,38,38,.2);}}
-.tkt-head{padding:12px;border-bottom:1px solid var(--borde);display:flex;justify-content:space-between;}
-.tkt-body{padding:12px;}
-.tkt-item{padding:6px 4px;cursor:pointer;border-radius:4px;}
-.tkt-item:hover{background:var(--fondo);}
-.tkt-item.hecho{text-decoration:line-through;opacity:.5;}
-.tkt-foot{padding:12px;border-top:1px solid var(--borde);}
-.btn-listo{width:100%;background:var(--verde);color:white;border:none;padding:10px;border-radius:8px;cursor:pointer;font-weight:bold;}
-
-/* REPORTES */
-.reportes-view{padding:20px;}
-.tarjetas-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:15px;margin-bottom:25px;}
-.tarjeta{background:white;border-radius:12px;padding:20px;border-left:4px solid var(--azul);}
+/* === VISTA REPORTES === */
+.tarjetas-resumen{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:15px;margin-bottom:25px;}
+.tarjeta{background:white;border-radius:10px;padding:18px;border-left:4px solid var(--azul);}
 .tarjeta h3{font-size:.85rem;color:var(--texto-claro);margin-bottom:8px;}
-.tarjeta .valor{font-size:1.5rem;font-weight:bold;word-break:break-word;}
-.panel{background:white;border-radius:12px;padding:20px;border:1px solid var(--borde);max-width:640px;}
+.tarjeta .valor{font-size:1.6rem;font-weight:bold;}
 
-/* AJUSTES */
-.ajustes-view{padding:20px;}
-.panel-ajustes{background:white;border-radius:12px;padding:25px;max-width:500px;}
-.grupo{margin-bottom:15px;}
-.grupo label{display:block;margin-bottom:5px;font-weight:bold;font-size:.9rem;}
-.grupo input{width:100%;padding:10px;border:1px solid var(--borde);border-radius:8px;font-size:.9rem;}
-
-/* ===== NUEVOS MÓDULOS (Requerimientos 1, 6, 7, 8) ===== */
-.solo-cocina .barra{display:none!important;}
-.solo-cocina .contenido{height:100vh!important;}
-.panel-lote{background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:14px;margin-bottom:16px;}
-.panel-lote h3{font-size:.9rem;color:#1e40af;margin-bottom:10px;}
-.lote-badges{display:flex;flex-wrap:wrap;gap:8px;}
-.lote-badge{background:white;border:1px solid #93c5fd;padding:6px 12px;border-radius:8px;font-size:.85rem;font-weight:bold;color:#1e3a8a;}
-.lote-badge b{color:var(--azul);margin-left:6px;}
-.btn-archivar{background:var(--rojo);color:white;width:100%;padding:12px;border:none;border-radius:8px;font-weight:bold;cursor:pointer;margin-bottom:16px;}
-.tabla-rank{width:100%;border-collapse:collapse;background:white;border-radius:8px;font-size:.85rem;table-layout:fixed;}
-.tabla-rank th,.tabla-rank td{padding:8px 10px;border-bottom:1px solid var(--borde);text-align:left;}
-.tabla-rank th{background:var(--fondo);}
-.jornada-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px;border:1px solid var(--borde);border-radius:8px;margin-bottom:8px;background:white;flex-wrap:wrap;}
-.grid-timbre{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 16px;}
-.btn-timbre{border:1px solid var(--borde);background:white;padding:12px 8px;border-radius:8px;font-weight:bold;cursor:pointer;font-size:.8rem;}
-.btn-timbre:hover{background:var(--fondo);}
-.fila-empleado{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--borde);font-size:.85rem;}
+.oculto{display:none!important;}
 </style>
 </head>
 <body>
-
-<!-- LOGIN -->
-<div id="login" class="login">
-    <h2>🦀 El Manglar de los Cangrejos</h2>
+<!-- PARTE 1 FINAL -->
+<!-- PARTE 2 INICIO -->
+<!-- PANTALLA DE SELECCIÓN DE EQUIPO -->
+<div class="pantalla-inicio" id="pantalla-inicio">
+    <h1>🦀 El Manglar de los Cangrejos</h1>
     <p>Seleccione su equipo de trabajo para iniciar</p>
+    
     <div class="grid-roles">
-        <button onclick="seleccionarRol('Admin')" class="btn-rol"><span>💻</span>Administrador</button>
-        <button onclick="seleccionarRol('Salon')" class="btn-rol"><span>🏪</span>Team Salón</button>
-        <button onclick="seleccionarRol('Cocina')" class="btn-rol"><span>🍳</span>Team Cocina</button>
-    </div>
-    <div id="modal-pin" class="modal-pin">
-        <h3>Ingrese PIN de Administrador</h3>
-        <input type="password" id="pin-input" maxlength="4" class="input-pin" placeholder="••••">
-        <div class="grid-btns">
-            <button onclick="verificarPin()" class="btn btn-azul">Ingresar</button>
-            <button onclick="cerrarPin()" class="btn btn-gris">Cancelar</button>
-        </div>
+        <button class="btn-rol" onclick="seleccionarRol('Admin')">
+            <span>💻</span><br>Administrador
+        </button>
+        <button class="btn-rol" onclick="seleccionarRol('Caja')">
+            <span>💰</span><br>Team Caja
+        </button>
+        <button class="btn-rol" onclick="seleccionarRol('Cocina')">
+            <span>🍳</span><br>Team Cocina
+        </button>
     </div>
 </div>
-
+<!-- PARTE 2 FINAL -->
+<!-- PARTE 3 INICIO -->
+<!-- VENTANA DE PIN DE ADMINISTRADOR -->
+<div class="modal-pin" id="modal-pin">
+    <h3>🔐 PIN de Administrador</h3>
+    <input type="password" id="input-pin" placeholder="Escriba el PIN">
+    <div class="modal-botones">
+        <button class="btn btn-cancelar" onclick="cerrarModalPin()">Cancelar</button>
+        <button class="btn btn-aceptar" onclick="verificarPin()">Ingresar</button>
+    </div>
+</div>
+<!-- PARTE 3 FINAL -->
+<!-- PARTE 4 INICIO -->
 <!-- BARRA SUPERIOR -->
-<header id="barra" class="barra" style="display:none;">
-    <h1>El Manglar de los Cangrejos</h1>
-    <nav>
-        <ul class="tabs">
-            <li><button id="tab1" onclick="cambiarVista('caja')" class="tab activo">💳 Caja</button></li>
-            <li><button id="tab2" onclick="cambiarVista('cocina')" class="tab">🍳 Cocina</button></li>
-            <li><button id="tab3" onclick="cambiarVista('reportes')" class="tab">📊 Reportes</button></li>
-            <li><button id="tab4" onclick="cambiarVista('ajustes')" class="tab">⚙ Ajustes</button></li>
-            <li><button onclick="cerrarSesion()" class="tab btn-salir">🚪 Salir</button></li>
-        </ul>
-    </nav>
-</header>
+<div class="barra-superior" id="barra-superior">
+    <h2 id="nombre-usuario">🦀 El Manglar de los Cangrejos</h2>
+    <div class="nav-tabs" id="pestanas-navegacion">
+        <button class="nav-tab activo" data-vista="caja" id="tab-caja">Caja</button>
+        <button class="nav-tab" data-vista="cocina" id="tab-cocina">Cocina</button>
+        <button class="nav-tab" data-vista="reportes" id="tab-reportes">Reportes</button>
+    </div>
+    <button class="btn-cerrar" onclick="cerrarSesion()">Salir</button>
+</div>
+<!-- PARTE 4 FINAL -->
+<!-- PARTE 5 INICIO -->
+<!-- CONTENEDOR DE TODAS LAS VISTAS -->
+<div class="contenedor-vistas" id="contenedor-vistas">
 
-<!-- CONTENIDO PRINCIPAL -->
-<main id="main" class="contenido" style="display:none;">
-
-    <!-- CAJA -->
-    <div id="caja" class="vista activa">
+    <!-- ========== VISTA CAJA / VENTAS ========== -->
+    <div class="vista activa" id="vista-caja">
         <div class="caja-layout">
-            <div class="menu">
-                <h3 style="margin-bottom:15px;">📋 Menú</h3>
-                <div id="cats" class="cat-grid"></div>
-                <div id="platos" class="platos-grid"></div>
+            <div class="area-menu">
+                <h3>📋 Menú</h3>
+                <div class="categorias" id="categorias">
+                    <button class="btn-categoria activa" data-cat="todos">Todos</button>
+                    <button class="btn-categoria" data-cat="principales">Principales</button>
+                    <button class="btn-categoria" data-cat="bebidas">Bebidas</button>
+                    <button class="btn-categoria" data-cat="extras">Extras</button>
+                </div>
+                <div class="grid-platos" id="lista-platos">
+                    <!-- Los platos se cargan aquí con JavaScript -->
+                </div>
             </div>
-            <div class="carrito">
-                <div class="carrito-head">
+            
+            <div class="area-carrito">
+                <div class="carrito-titulo">
                     <h3>🛒 Pedido</h3>
-                    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-                        <button onclick="abrirModalEspera()" class="btn-espera">Cuentas en Espera (<span id="cont-espera">0</span>)</button>
-                        <button onclick="vaciarCarrito()" class="btn-vaciar">Vaciar</button>
-                    </div>
+                    <button class="btn-vaciar" onclick="vaciarCarrito()">Vaciar</button>
                 </div>
-                <div id="items-carrito" class="carrito-items">
-                    <p style="text-align:center;color:var(--texto-claro);margin-top:40px;">El carrito está vacío</p>
+                
+                <label class="check-llevar">
+                    <input type="checkbox" id="para-llevar"> Para llevar
+                </label>
+                
+                <div id="items-carrito">
+                    <p style="text-align:center;color:var(--texto-claro);padding:20px;">Sin productos</p>
                 </div>
-                <div class="carrito-foot">
-                    <label class="switch-llevar">
-                        <span>🛍️ Para llevar ($0.25 por plato)</span>
-                        <input type="checkbox" id="llevar" onchange="actualizarTotales()">
-                    </label>
-                    <div class="fila-total"><span>Subtotal:</span><span id="subtotal">$0.00</span></div>
-                    <div class="fila-total"><span>Empaque:</span><span id="empaque">$0.00</span></div>
-                    <div class="fila-total grande"><span>TOTAL:</span><span id="total">$0.00</span></div>
-                    <button onclick="abrirMesas('Pendiente')" class="btn-pendiente">💾 Guardar como Pendiente</button>
-                    <div class="pago-grid">
-                        <button onclick="abrirMesas('Efectivo')" class="btn-pago btn-efectivo">💵 Efectivo</button>
-                        <button onclick="abrirMesas('Tarjeta')" class="btn-pago btn-tarjeta">💳 Tarjeta</button>
-                        <button onclick="abrirMesas('Transferencia')" class="btn-pago btn-transf">🏦 Transf.</button>
-                        <button onclick="abrirMesas('Deuna')" class="btn-pago btn-deuna">📲 Deuna!</button>
-                    </div>
+                
+                <div class="carrito-total">
+                    <div class="fila-total">Subtotal: <span id="subtotal">$0.00</span></div>
+                    <div class="fila-total grande">Total: <span id="total">$0.00</span></div>
+                    <button class="btn-pagar" onclick="confirmarPedido()">✅ Confirmar Pedido</button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- COCINA (vista exclusiva, sin datos financieros) -->
-    <div id="cocina" class="vista">
-        <div class="cocina-view">
-            <h2 style="margin-bottom:16px;">🍳 Comandas en Preparación</h2>
+    <!-- ========== VISTA COCINA ========== -->
+    <div class="vista" id="vista-cocina">
+        <h3>🍳 Pedidos en Cocina</h3>
+        <div class="pedidos-cocina" id="lista-pedidos-cocina">
+            <p style="text-align:center;color:var(--texto-claro);grid-column:1/-1;padding:40px;">Sin pedidos pendientes ✅</p>
+        </div>
+        <audio id="sonido-nuevo-pedido" preload="auto">
+            <source src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLI8fQAA" type="audio/wav">
+        
+    </div>
 
-            <!-- Requerimiento 7: Panel de producción en lote -->
-            <div class="panel-lote">
-                <h3>🍲 Producción en Lote — Platos Duplicados en Cola</h3>
-                <div class="lote-badges" id="lote-badges">
-                    <span style="color:var(--texto-claro);font-size:.85rem;">Sin platos duplicados en cola</span>
-                </div>
+    <!-- ========== VISTA REPORTES ========== -->
+    <div class="vista" id="vista-reportes">
+        <h3>📊 Resumen del Día</h3>
+        <div class="tarjetas-resumen">
+            <div class="tarjeta">
+                <h3>Ventas del Día</h3>
+                <div class="valor" id="ventas-dia">$0.00</div>
             </div>
-
-            <!-- Requerimiento 8: Reloj biométrico del personal -->
-            <h3 style="margin-bottom:8px;">⏱️ Reloj del Personal</h3>
-            <div class="grid-timbre">
-                <button class="btn-timbre" onclick="abrirModalTimbre('Entrada')">🟢 Entrada</button>
-                <button class="btn-timbre" onclick="abrirModalTimbre('Comida')">🥣 Comida</button>
-                <button class="btn-timbre" onclick="abrirModalTimbre('Regreso')">🧑‍🍳 Regreso</button>
-                <button class="btn-timbre" onclick="abrirModalTimbre('Salida')">🔴 Salida</button>
+            <div class="tarjeta">
+                <h3>Pedidos Totales</h3>
+                <div class="valor" id="pedidos-totales">0</div>
             </div>
-
-            <h3 style="margin:10px 0 10px;">Cola de Comandas (FIFO)</h3>
-            <div id="cola-cocina" class="cola"></div>
+            <div class="tarjeta">
+                <h3>En Cocina</h3>
+                <div class="valor" id="pedidos-en-cocina">0</div>
+            </div>
+            <div class="tarjeta">
+                <h3>Completados</h3>
+                <div class="valor" id="pedidos-completados">0</div>
+            </div>
+        </div>
+        <h4 style="margin:30px 0 15px;">Historial de Pedidos</h4>
+        <div id="historial-pedidos">
+            <p style="color:var(--texto-claro);">Aún no hay pedidos registrados hoy.</p>
         </div>
     </div>
 
-    <!-- REPORTES (ADMINISTRADOR) -->
-    <div id="reportes" class="vista">
-        <div class="reportes-view">
-            <h2 style="margin-bottom:16px;">📊 Arqueo del Día</h2>
-            <button onclick="archivarJornada()" class="btn-archivar">🔒 Finalizar y Archivar Jornada (Fotografía del Día)</button>
-
-            <!-- Arqueo financiero: Brutos - Gastos = Utilidad Real -->
-            <div class="tarjetas-grid">
-                <div class="tarjeta"><h3>Ingresos Brutos (Ventas)</h3><div class="valor" id="r-ventas">$0.00</div></div>
-                <div class="tarjeta" style="border-left-color:var(--rojo);"><h3>Gastos del Día</h3><div class="valor" id="r-gastos">$0.00</div></div>
-                <div class="tarjeta" style="border-left-color:var(--verde);"><h3>Utilidad Real (Brutos - Gastos)</h3><div class="valor" id="r-utilidad">$0.00</div></div>
-            </div>
-
-            <!-- Conciliación bancaria por entidad -->
-            <h3 style="margin:10px 0 12px;">🏦 Conciliación de Transferencias por Banco</h3>
-            <div class="tarjetas-grid">
-                <div class="tarjeta"><h3>Banco Pichincha</h3><div class="valor" id="r-b-pichincha">$0.00</div></div>
-                <div class="tarjeta"><h3>Banco Guayaquil</h3><div class="valor" id="r-b-guayaquil">$0.00</div></div>
-                <div class="tarjeta"><h3>Produbanco</h3><div class="valor" id="r-b-produbanco">$0.00</div></div>
-                <div class="tarjeta"><h3>Deuna!</h3><div class="valor" id="r-b-deuna">$0.00</div></div>
-            </div>
-
-            <!-- Registro de egresos de caja -->
-            <h3 style="margin:10px 0 12px;">💸 Registro de Egresos de Caja</h3>
-            <div class="panel">
-                <div class="grupo">
-                    <label>Descripción del gasto:</label>
-                    <input type="text" id="gasto-desc" placeholder="Ej: Compra de gas, mariscos de emergencia">
-                </div>
-                <div class="grupo">
-                    <label>Monto ($):</label>
-                    <input type="number" id="gasto-monto" step="0.01" placeholder="0.00">
-                </div>
-                <button onclick="registrarGasto()" class="btn btn-rojo" style="width:100%;">Registrar Egreso</button>
-                <div id="lista-gastos" style="margin-top:12px;"></div>
-            </div>
-
-            <!-- Métricas operativas (a la carta, almuerzos excluidos) -->
-            <h3 style="margin:25px 0 12px;">📈 Métricas de la Operación (Platos a la Carta — Almuerzos excluidos)</h3>
-            <div class="tarjetas-grid">
-                <div class="tarjeta"><h3>Comanda Más Tardada</h3><div class="valor" id="r-lento">—</div></div>
-                <div class="tarjeta"><h3>Comanda Más Rápida</h3><div class="valor" id="r-rapido">—</div></div>
-                <div class="tarjeta"><h3>Mesa de Mayor Movimiento (Facturación)</h3><div class="valor" id="r-mesa-top">—</div></div>
-            </div>
-
-            <!-- Requerimiento 7: Mapa de calor del salón -->
-            <h3 style="margin:25px 0 12px;">🗺️ Mapa de Calor del Salón — Ranking de Facturación y Ocupación</h3>
-            <table class="tabla-rank">
-                <thead><tr><th style="width:10%;">#</th><th style="width:45%;">Mesa / Zona</th><th style="width:25%;">Cuentas</th><th style="width:20%;">Facturado</th></tr></thead>
-                <tbody id="rank-mesas"><tr><td colspan="4" style="color:var(--texto-claro);">Sin ventas registradas hoy</td></tr></tbody>
-            </table>
-
-            <!-- Requerimiento 8: Control de personal (timbres) -->
-            <h3 style="margin:25px 0 12px;">⏱️ Control de Personal — Timbres Biométricos</h3>
-            <div class="tarjetas-grid">
-                <div class="tarjeta"><h3>Atraso Acumulado — 7 días (min)</h3><div class="valor" id="p-atraso">0</div></div>
-                <div class="tarjeta" style="border-left-color:var(--amarillo);"><h3>Exceso en Pausa de Comida — 7 días (min)</h3><div class="valor" id="p-exceso">0</div></div>
-                <div class="tarjeta" style="border-left-color:var(--azul);"><h3>Horas Laboradas en la Semana</h3><div class="valor" id="p-horas">0.0 h</div></div>
-            </div>
-            <table class="tabla-rank" style="margin-top:12px;">
-                <thead><tr><th style="width:34%;">Empleado</th><th style="width:14%;">Entradas</th><th style="width:18%;">Atraso (min)</th><th style="width:20%;">Exceso pausa (min)</th><th style="width:14%;">Horas semana</th></tr></thead>
-                <tbody id="tabla-personal"><tr><td colspan="5" style="color:var(--texto-claro);">Sin timbres registrados hoy</td></tr></tbody>
-            </table>
-
-            <!-- Requerimiento 6: Historial de jornadas archivadas -->
-            <h3 style="margin:25px 0 12px;">🗂️ Historial de Jornadas Archivadas</h3>
-            <div id="lista-jornadas"><p style="color:var(--texto-claro);font-size:.85rem;">Aún no hay jornadas archivadas.</p></div>
-            <button onclick="descargarCSVActual()" class="btn btn-gris" style="margin-top:12px;">⬇️ Exportar CSV del Día Actual (para contador / SRI)</button>
-
-            <!-- Historial diario -->
-            <h3 style="margin:25px 0 15px;">Historial Diario de Ventas</h3>
-            <div id="historial"></div>
-        </div>
-    </div>
-
-    <!-- AJUSTES -->
-    <div id="ajustes" class="vista">
-        <div class="ajustes-view">
-            <h2 style="margin-bottom:20px;">⚙ Configuración</h2>
-            <div class="panel-ajustes">
-                <div class="grupo">
-                    <label>Tiempo límite amarillo (min):</label>
-                    <input type="number" id="t-amarillo" value="10">
-                </div>
-                <div class="grupo">
-                    <label>Tiempo límite rojo (min):</label>
-                    <input type="number" id="t-rojo" value="17">
-                </div>
-                <div class="grupo">
-                    <label>Hora oficial de entrada del personal (HH:MM):</label>
-                    <input type="time" id="cfg-apertura" value="08:00">
-                </div>
-                <div class="grupo">
-                    <label>Tope máximo de pausa por comida (min):</label>
-                    <input type="number" id="cfg-pausa" value="30">
-                </div>
-                <button onclick="guardarTiempos()" class="btn btn-azul">💾 Guardar Reglas de Operación</button>
-
-                <hr style="margin:20px 0;border:none;border-top:1px solid var(--borde);">
-                <h3 style="margin-bottom:12px;">🔐 Registro de Empleados (PIN de 4 dígitos)</h3>
-                <div class="grupo">
-                    <label>Nombre del empleado:</label>
-                    <input type="text" id="emp-nombre" placeholder="Ej. Cocinero Juan">
-                </div>
-                <div class="grupo">
-                    <label>PIN numérico de 4 dígitos:</label>
-                    <input type="text" id="emp-pin" maxlength="4" placeholder="0000">
-                </div>
-                <button onclick="registrarEmpleado()" class="btn btn-azul">➕ Registrar Empleado</button>
-                <div id="lista-empleados" style="margin-top:12px;"></div>
-            </div>
-        </div>
-    </div>
-</main>
-
-<!-- MODAL MESAS -->
-<div id="modal-mesas" class="modal-fondo">
-    <div class="modal-box">
-        <div class="modal-head">
-            <h3 id="titulo-mesas">Seleccione Mesa</h3>
-            <button onclick="cerrarMesas()" class="btn-cerrar">&times;</button>
-        </div>
-        <div class="mesas-grid" id="grid-mesas"></div>
-        <button class="btn-gris" style="width:100%;margin-top:10px;padding:12px;" onclick="mesaParaLlevar()">🛍️ Para Llevar</button>
-    </div>
 </div>
-
-<!-- MODAL BANCOS (incluye Deuna!) -->
-<div id="modal-bancos" class="modal-fondo">
-    <div class="modal-box">
-        <div class="modal-head">
-            <h3>Seleccione Banco de Destino</h3>
-            <button onclick="cerrarBancos()" class="btn-cerrar">&times;</button>
-        </div>
-        <div class="bancos-grid">
-            <button onclick="pagarConBanco('Banco Pichincha')" class="btn-banco">Banco Pichincha</button>
-            <button onclick="pagarConBanco('Banco Guayaquil')" class="btn-banco">Banco Guayaquil</button>
-            <button onclick="pagarConBanco('Produbanco')" class="btn-banco">Produbanco</button>
-            <button onclick="pagarConBanco('Deuna!')" class="btn-banco">Deuna!</button>
-        </div>
-    </div>
-</div>
-
-<!-- MODAL CUENTAS EN ESPERA (PENDIENTES) -->
-<div id="modal-espera" class="modal-fondo">
-    <div class="modal-box">
-        <div class="modal-head">
-            <h3>📋 Cuentas en Espera</h3>
-            <button onclick="cerrarModalEspera()" class="btn-cerrar">&times;</button>
-        </div>
-        <div id="lista-espera"></div>
-    </div>
-</div>
-
-<!-- MODAL TIMBRE BIOMÉTRICO (Requerimiento 8) -->
-<div id="modal-timbre" class="modal-fondo">
-    <div class="modal-box">
-        <div class="modal-head">
-            <h3 id="titulo-timbre">Registro de Entrada</h3>
-            <button onclick="cerrarTimbreModal()" class="btn-cerrar">&times;</button>
-        </div>
-        <label>Ingrese PIN de 4 dígitos del empleado:</label>
-        <input type="password" id="pin-empleado" maxlength="4" class="input-pin" placeholder="••••" style="letter-spacing:6px;">
-        <button class="btn btn-azul" style="width:100%;margin-top:10px;" onclick="confirmarTimbre()">Registrar Marca</button>
-    </div>
-</div>
-
+<!-- PARTE 5 FINAL -->
+<!-- PARTE 6A INICIO -->
 <script>
-// ================= DATOS =================
-const CATEGORIAS = [
-    {id:'almuerzos',nombre:'Almuerzos',icon:'🥣',color:'#fef3c7'},
-    {id:'ceviches',nombre:'Ceviches',icon:'🦀',color:'#e0f2fe'},
-    {id:'especiales',nombre:'Especiales',icon:'🔥',color:'#ffedd5'},
-    {id:'bebidas',nombre:'Bebidas',icon:'🥤',color:'#dcfce7'}
+// ======================================
+// 📦 BASE DE DATOS — Productos y Configuración
+// ======================================
+const PIN_ADMIN = '1234'; // Puedes cambiar este PIN
+
+// 📋 CATÁLOGO DE PRODUCTOS — Edita aquí tus platos
+const PRODUCTOS = [
+    {id:1, nombre:'Cangrejo Entero', precio:28.50, categoria:'principales', tiempo:10},
+    {id:2, nombre:'Media Cangrejo', precio:15.00, categoria:'principales', tiempo:8},
+    {id:3, nombre:'Arroz Marinero', precio:18.00, categoria:'principales', tiempo:8},
+    {id:4, nombre:'Ensalada', precio:6.50, categoria:'extras', tiempo:3},
+    {id:5, nombre:'Jugo Natural', precio:3.50, categoria:'bebidas', tiempo:1},
+    {id:6, nombre:'Gaseosa', precio:2.50, categoria:'bebidas', tiempo:1},
+    {id:7, nombre:'Patacones', precio:5.00, categoria:'extras', tiempo:5},
+    {id:8, nombre:'Ceviche', precio:12.00, categoria:'principales', tiempo:6}
 ];
 
-const PLATOS = [
-    {id:1,categoria:'almuerzos',nombre:'Encebollado',precio:4.50,tiempo:10},
-    {id:2,categoria:'almuerzos',nombre:'Cazuela Marinera',precio:6.50,tiempo:15},
-    {id:3,categoria:'almuerzos',nombre:'Parrillada de Mariscos',precio:12.00,tiempo:20},
-    {id:4,categoria:'almuerzos',nombre:'Seco de Chivo',precio:5.50,tiempo:12},
-    {id:5,categoria:'ceviches',nombre:'Ceviche de Camarón',precio:8.50,tiempo:8},
-    {id:6,categoria:'ceviches',nombre:'Ceviche de Pescado',precio:7.00,tiempo:8},
-    {id:7,categoria:'ceviches',nombre:'Ceviche Mixto',precio:9.50,tiempo:10},
-    {id:8,categoria:'especiales',nombre:'Arroz con Camarón',precio:8.00,tiempo:12},
-    {id:9,categoria:'especiales',nombre:'Encocado de Pescado',precio:7.50,tiempo:12},
-    {id:10,categoria:'bebidas',nombre:'Jugo de Limón',precio:1.50,tiempo:5},
-    {id:11,categoria:'bebidas',nombre:'Gaseosa',precio:1.50,tiempo:5},
-    {id:12,categoria:'bebidas',nombre:'Agua',precio:1.00,tiempo:5}
-];
-
+// 📊 ESTADO DEL SISTEMA
+let usuarioActual = null;
 let carrito = [];
-let pedidos = [];              // Cuentas en espera (pendientes)
-let pedidosCocina = [];
-let historialVentas = [];
-let gastos = [];
-let mesaSeleccionada = null;
-let formaPagoActual = null;
-let categoriaActiva = 'almuerzos';
-let tiempoLimiteAmarillo = 10;
-let tiempoLimiteRojo = 17;
-let contadorTicket = 1;
-let rolActual = null;
+let pedidosLocales = JSON.parse(localStorage.getItem('pos_pedidos') || '[]');
+let historial = JSON.parse(localStorage.getItem('pos_historial') || '[]');
+let escuchandoCocina = false;
 
-// ===== Requerimientos 6 y 8: persistencia, personal, jornadas =====
-let timbres = [];
-let empleados = [
-    {id:1, nombre:'Cocinero 1', pin:'1111'},
-    {id:2, nombre:'Cocinero 2', pin:'2222'}
-];
-let historialJornadas = [];
-let horaApertura = '08:00';
-let pausaComidaMax = 30;
-const LS_ESTADO = 'pos_estado_v1';
-const LS_JORNADAS = 'pos_jornadas_v1';
-let mesasElegidas = [];
-
-function guardarEstado() {
-    const datos = {
-        ventas: historialVentas,
-        gastos: gastos,
-        pendientes: pedidos,
-        timbres: timbres,
-        empleados: empleados,
-        ajustes: {
-            apertura: horaApertura,
-            pausaMax: pausaComidaMax,
-            amarillo: tiempoLimiteAmarillo,
-            rojo: tiempoLimiteRojo
-        }
-    };
-    try { localStorage.setItem(LS_ESTADO, JSON.stringify(datos)); } catch(e) {}
-}
-
-function cargarEstado() {
-    try {
-        const d = JSON.parse(localStorage.getItem(LS_ESTADO));
-        if (d) {
-            historialVentas = d.ventas || [];
-            gastos = d.gastos || [];
-            pedidos = d.pendientes || [];
-            timbres = d.timbres || [];
-            if (d.empleados && d.empleados.length) empleados = d.empleados;
-            if (d.ajustes) {
-                horaApertura = d.ajustes.apertura || '08:00';
-                pausaComidaMax = d.ajustes.pausaMax || 30;
-                tiempoLimiteAmarillo = d.ajustes.amarillo || 10;
-                tiempoLimiteRojo = d.ajustes.rojo || 17;
-            }
-        }
-    } catch(e) {}
-    try { historialJornadas = JSON.parse(localStorage.getItem(LS_JORNADAS)) || []; } catch(e) {}
-}
-
-// ================= INICIO =================
-window.onload = function() {
-    cargarEstado();
-    document.getElementById('t-amarillo').value = tiempoLimiteAmarillo;
-    document.getElementById('t-rojo').value = tiempoLimiteRojo;
-    document.getElementById('cfg-apertura').value = horaApertura;
-    document.getElementById('cfg-pausa').value = pausaComidaMax;
-    renderEmpleados();
-    renderHistorialJornadas();
-    cargarCategoria('almuerzos');
-    generarMesas();
-    cargarTiemposGuardados();
-    actualizarContadorEspera();
-    actualizarReportes();
-};
-
-// ================= LOGIN Y ROLES (Directriz 1) =================
+// ======================================
+// 🔐 INICIO DE SESIÓN
+// ======================================
 function seleccionarRol(rol) {
     if (rol === 'Admin') {
         document.getElementById('modal-pin').style.display = 'block';
+        document.getElementById('input-pin').value = '';
     } else {
-        ingresarAlSistema(rol);
+        entrarAlSistema(rol);
     }
+}
+
+function cerrarModalPin() {
+    document.getElementById('modal-pin').style.display = 'none';
 }
 
 function verificarPin() {
-    const pin = document.getElementById('pin-input').value;
-    if (pin === '1234') {
-        cerrarPin();
-        ingresarAlSistema('Admin');
+    const pinIngresado = document.getElementById('input-pin').value;
+    if (pinIngresado === PIN_ADMIN) {
+        cerrarModalPin();
+        entrarAlSistema('Admin');
     } else {
-        alert('PIN incorrecto');
-        document.getElementById('pin-input').value = '';
+        alert('❌ PIN incorrecto. Inténtelo de nuevo.');
+        document.getElementById('input-pin').value = '';
     }
 }
 
-function cerrarPin() {
-    document.getElementById('modal-pin').style.display = 'none';
-    document.getElementById('pin-input').value = '';
-}
-
-function ingresarAlSistema(rol) {
-    rolActual = rol;
-    document.getElementById('login').style.display = 'none';
-    document.getElementById('main').style.display = 'block';
-
-    // Requerimiento 1: Cocina oculta toda la barra y solo ve el monitor KDS
-    document.body.classList.toggle('solo-cocina', rol === 'Cocina');
-    document.getElementById('barra').style.display = rol === 'Cocina' ? 'none' : 'flex';
-
-    // Privacidad por rol: Admin ve todo; Salón solo Caja y Cocina; Cocina solo Cocina
-    const visibles = {
-        'Admin':   ['tab1','tab2','tab3','tab4'],
-        'Salon':   ['tab1','tab2'],
-        'Cocina':  ['tab2']
-    }[rol] || [];
-
-    ['tab1','tab2','tab3','tab4'].forEach(id => {
-        document.getElementById(id).style.display = visibles.includes(id) ? 'inline-block' : 'none';
-    });
-
-    if (rol === 'Admin' || rol === 'Salon') cambiarVista('caja');
-    if (rol === 'Cocina') cambiarVista('cocina');
+function entrarAlSistema(rol) {
+    usuarioActual = { rol: rol, inicial: rol.charAt(0) };
+    
+    // Ocultar pantalla de inicio
+    document.getElementById('pantalla-inicio').style.display = 'none';
+    
+    // Mostrar interfaz
+    document.getElementById('barra-superior').style.display = 'flex';
+    document.getElementById('contenedor-vistas').style.display = 'block';
+    
+    // Nombre en barra
+    const nombres = { 'Admin': 'Administrador', 'Caja': '💰 Team Caja', 'Cocina': '🍳 Team Cocina' };
+    document.getElementById('nombre-usuario').textContent = nombres[rol];
+    
+    // Configurar según rol
+    if (rol === 'Cocina') {
+        // Solo ver pestaña de cocina
+        document.getElementById('tab-caja').style.display = 'none';
+        document.getElementById('tab-reportes').style.display = 'none';
+        cambiarVista('cocina');
+        iniciarEscuchaCocina();
+    } else {
+        document.getElementById('tab-caja').style.display = 'inline-block';
+        document.getElementById('tab-reportes').style.display = 'inline-block';
+        cambiarVista('caja');
+        cargarCatalogo();
+        actualizarReportes();
+    }
 }
 
 function cerrarSesion() {
-    if (confirm('¿Cerrar sesión?')) {
-        rolActual = null;
-        document.body.classList.remove('solo-cocina');
-        document.getElementById('login').style.display = 'flex';
-        document.getElementById('barra').style.display = 'flex';
-        document.getElementById('main').style.display = 'none';
-        document.getElementById('pin-input').value = '';
-        ['tab1','tab2','tab3','tab4'].forEach(id => {
-            document.getElementById(id).style.display = 'inline-block';
-        });
-        cambiarVista('caja');
+    if (confirm('¿Seguro que desea cerrar sesión?')) {
+        usuarioActual = null;
+        document.getElementById('pantalla-inicio').style.display = 'flex';
+        document.getElementById('barra-superior').style.display = 'none';
+        document.getElementById('contenedor-vistas').style.display = 'none';
+    }
+}
+<!-- PARTE 6A FINAL -->
+<!-- PARTE 6B INICIO -->
+// ======================================
+// 🧭 NAVEGACIÓN ENTRE PESTAÑAS
+// ======================================
+document.addEventListener('click', function(e) {
+    if (e.target.classList.contains('nav-tab')) {
+        const vistaDestino = e.target.getAttribute('data-vista');
+        cambiarVista(vistaDestino);
+    }
+});
+
+function cambiarVista(nombreVista) {
+    // Quitar activo de todas las pestañas
+    document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('activo'));
+    // Ocultar todas las vistas
+    document.querySelectorAll('.vista').forEach(vista => vista.classList.remove('activa'));
+    
+    // Activar la seleccionada
+    document.getElementById(`tab-${nombreVista}`).classList.add('activo');
+    document.getElementById(`vista-${nombreVista}`).classList.add('activa');
+    
+    // Si entramos a Cocina, actualizar lista
+    if (nombreVista === 'cocina') {
+        renderizarPedidosCocina();
     }
 }
 
-// ================= NAVEGACIÓN CON BLOQUEO POR ROL =================
-function cambiarVista(vista) {
-    const permitidas = rolActual === 'Admin'  ? ['caja','cocina','reportes','ajustes']
-                    : rolActual === 'Salon' ? ['caja','cocina']
-                    : rolActual === 'Cocina' ? ['cocina'] : [];
-    if (!permitidas.includes(vista)) return;
-
-    document.querySelectorAll('.vista').forEach(v => v.classList.remove('activa'));
-    document.querySelectorAll('.tab').forEach(t => t.classList.remove('activo'));
-
-    document.getElementById(vista).classList.add('activa');
-    const tabMap = {'caja':'tab1','cocina':'tab2','reportes':'tab3','ajustes':'tab4'};
-    document.getElementById(tabMap[vista]).classList.add('activo');
-
-    if (vista === 'cocina') actualizarVistaCocina();
-    if (vista === 'reportes') actualizarReportes();
-}
-
-// ================= MENÚ Y CATEGORÍAS =================
-function cargarCategoria(idCat) {
-    categoriaActiva = idCat;
-
-    let htmlCats = '';
-    CATEGORIAS.forEach(c => {
-        const activa = c.id === idCat ? 'activa' : '';
-        htmlCats += `<button class="btn-cat ${activa}" style="background:${c.color}" onclick="cargarCategoria('${c.id}')">
-            <span>${c.icon}</span>${c.nombre}
-        </button>`;
-    });
-    document.getElementById('cats').innerHTML = htmlCats;
-
-    const platosFiltrados = PLATOS.filter(p => p.categoria === idCat);
-    let htmlPlatos = '';
-    platosFiltrados.forEach(p => {
-        htmlPlatos += `<div class="plato-card" onclick="agregarAlCarrito(${p.id})">
-            <div class="plato-icon">${getIconoCategoria(p.categoria)}</div>
+// ======================================
+// 📋 CARGA DE PRODUCTOS Y FILTROS
+// ======================================
+function cargarCatalogo(categoria = 'todos') {
+    const contenedor = document.getElementById('lista-platos');
+    let filtrados = categoria === 'todos' 
+        ? PRODUCTOS 
+        : PRODUCTOS.filter(p => p.categoria === categoria);
+    
+    contenedor.innerHTML = filtrados.map(p => `
+        <div class="tarjeta-plato" onclick="agregarAlCarrito(${p.id})">
             <h4>${p.nombre}</h4>
             <div class="precio">$${p.precio.toFixed(2)}</div>
-            <small style="color:var(--texto-claro);">⏱ ${p.tiempo} min</small>
-        </div>`;
-    });
-    document.getElementById('platos').innerHTML = htmlPlatos;
+            <small style="color:var(--texto-claro);">⏱️ ${p.tiempo} min</small>
+        </div>
+    `).join('');
 }
 
-function getIconoCategoria(cat) {
-    const icons = {almuerzos:'🍽️',ceviches:'🦐',especiales:'🔥',bebidas:'🥤'};
-    return icons[cat] || '🍽️';
-}
+// Filtros de categoría
+document.addEventListener('click', function(e) {
+    if (e.target.classList.contains('btn-categoria')) {
+        document.querySelectorAll('.btn-categoria').forEach(b => b.classList.remove('activa'));
+        e.target.classList.add('activa');
+        cargarCatalogo(e.target.getAttribute('data-cat'));
+    }
+});
 
-// ================= CARRITO =================
-function agregarAlCarrito(idPlato) {
-    const plato = PLATOS.find(p => p.id === idPlato);
-    const existente = carrito.find(i => i.id === idPlato);
-
-    if (existente) {
-        existente.cantidad++;
+// ======================================
+// 🛒 FUNCIONES DEL CARRITO
+// ======================================
+function agregarAlCarrito(idProducto) {
+    const producto = PRODUCTOS.find(p => p.id === idProducto);
+    const existe = carrito.find(item => item.id === idProducto);
+    
+    if (existe) {
+        existe.cantidad++;
     } else {
-        carrito.push({...plato, cantidad:1});
+        carrito.push({ ...producto, cantidad: 1 });
     }
-    actualizarCarrito();
+    actualizarVistaCarrito();
 }
 
-function quitarDelCarrito(idPlato) {
-    const index = carrito.findIndex(i => i.id === idPlato);
-    if (index !== -1) {
-        if (carrito[index].cantidad > 1) {
-            carrito[index].cantidad--;
-        } else {
-            carrito.splice(index, 1);
-        }
+function cambiarCantidad(index, cambio) {
+    carrito[index].cantidad += cambio;
+    if (carrito[index].cantidad <= 0) {
+        carrito.splice(index, 1);
     }
-    actualizarCarrito();
+    actualizarVistaCarrito();
 }
 
 function vaciarCarrito() {
     if (carrito.length === 0) return;
-    if (confirm('¿Vaciar carrito?')) {
+    if (confirm('¿Vaciar todo el pedido?')) {
         carrito = [];
-        actualizarCarrito();
+        actualizarVistaCarrito();
     }
 }
 
-function actualizarCarrito() {
+function actualizarVistaCarrito() {
     const contenedor = document.getElementById('items-carrito');
-
+    const paraLlevar = document.getElementById('para-llevar').checked;
+    
     if (carrito.length === 0) {
-        contenedor.innerHTML = '<p style="text-align:center;color:var(--texto-claro);margin-top:40px;">El carrito está vacío</p>';
-    } else {
-        let html = '';
-        carrito.forEach(item => {
-            html += `<div class="item-row">
-                <div>
-                    <div><strong>${item.nombre}</strong></div>
-                    <div style="color:var(--texto-claro);font-size:.85rem;">$${item.precio.toFixed(2)} c/u</div>
-                </div>
-                <div class="cant-controls">
-                    <button class="btn-cant" onclick="quitarDelCarrito(${item.id})">−</button>
-                    <span>${item.cantidad}</span>
-                    <button class="btn-cant" onclick="agregarAlCarrito(${item.id})">+</button>
-                </div>
-                <div style="font-weight:bold;">$${(item.precio * item.cantidad).toFixed(2)}</div>
-            </div>`;
-        });
-        contenedor.innerHTML = html;
-    }
-    actualizarTotales();
-}
-
-// Directriz 2: empaque = total de platos × $0.25 (solo si "Para Llevar")
-function actualizarTotales() {
-    const llevar = document.getElementById('llevar').checked;
-    const subtotal = carrito.reduce((s, i) => s + i.precio * i.cantidad, 0);
-    const totalPlatos = carrito.reduce((s, i) => s + i.cantidad, 0);
-    const costoEmpaque = llevar ? totalPlatos * 0.25 : 0;
-    const total = subtotal + costoEmpaque;
-
-    document.getElementById('subtotal').textContent = '$' + subtotal.toFixed(2);
-    document.getElementById('empaque').textContent = '$' + costoEmpaque.toFixed(2);
-    document.getElementById('total').textContent = '$' + total.toFixed(2);
-}
-
-// ================= MESAS Y PAGO =================
-function generarMesas() {
-    let html = '';
-    for (let i = 1; i <= 14; i++) {
-        html += `<button class="btn-mesa" id="m-btn-${i}" onclick="toggleMesa(${i})">Mesa ${i}</button>`;
-    }
-    html += `<button id="btn-conf-una" class="btn btn-azul oculto" style="width:100%;margin-top:10px;" onclick="confirmarUna()">✅ Confirmar Mesa Seleccionada</button>`;
-    html += `<button id="btn-junte" class="btn btn-azul oculto" style="width:100%;margin-top:8px;" onclick="confirmarJuntas()">🔗 Confirmar Mesas Juntas</button>`;
-    document.getElementById('grid-mesas').innerHTML = html;
-}
-
-function abrirMesas(formaPago) {
-    if (carrito.length === 0) {
-        alert('El carrito está vacío');
+        contenedor.innerHTML = '<p style="text-align:center;color:var(--texto-claro);padding:20px;">Sin productos</p>';
+        document.getElementById('subtotal').textContent = '$0.00';
+        document.getElementById('total').textContent = '$0.00';
         return;
     }
-    formaPagoActual = formaPago;
-    mesasElegidas = [];
-    document.querySelectorAll('.btn-mesa').forEach(b => b.classList.remove('activa'));
-    document.getElementById('btn-junte').classList.add('oculto');
-    document.getElementById('btn-conf-una').classList.add('oculto');
-    document.getElementById('titulo-mesas').textContent =
-        formaPago === 'Pendiente' ? 'Guardar Cuenta en Espera' : 'Seleccione Mesa (puede juntar dos)';
-    document.getElementById('modal-mesas').style.display = 'flex';
-}
-
-function cerrarMesas() {
-    document.getElementById('modal-mesas').style.display = 'none';
-    mesaSeleccionada = null;
-    mesasElegidas = [];
-}
-
-function toggleMesa(numero) {
-    const btn = document.getElementById('m-btn-' + numero);
-    const idx = mesasElegidas.indexOf(numero);
-    if (idx > -1) {
-        mesasElegidas.splice(idx, 1);
-        btn.classList.remove('activa');
-    } else {
-        mesasElegidas.push(numero);
-        btn.classList.add('activa');
-    }
-    document.getElementById('btn-junte').classList.toggle('oculto', mesasElegidas.length < 2);
-    document.getElementById('btn-conf-una').classList.toggle('oculto', mesasElegidas.length !== 1);
-}
-
-function confirmarUna() {
-    if (mesasElegidas.length === 1) procesarUbicacion('Mesa ' + mesasElegidas[0]);
-}
-
-function confirmarJuntas() {
-    mesasElegidas.sort((a, b) => a - b);
-    procesarUbicacion('Mesa ' + mesasElegidas.join('-'));
-}
-
-function procesarUbicacion(etiquetaMesa) {
-    mesaSeleccionada = etiquetaMesa;
-    mesasElegidas = [];
-    if (formaPagoActual === 'Transferencia') {
-        cerrarMesas();
-        document.getElementById('modal-bancos').style.display = 'flex';
-    } else if (formaPagoActual === 'Deuna') {
-        finalizarPedido('Deuna!');
-    } else {
-        finalizarPedido();
-    }
-}
-
-function mesaParaLlevar() {
-    procesarUbicacion('Para Llevar');
-}
-
-function cerrarBancos() {
-    document.getElementById('modal-bancos').style.display = 'none';
-}
-
-function pagarConBanco(banco) {
-    cerrarBancos();
-    finalizarPedido(banco);
-}
-
-function finalizarPedido(banco = null) {
-    const llevar = document.getElementById('llevar').checked;
-    const subtotal = carrito.reduce((s, i) => s + i.precio * i.cantidad, 0);
-    const totalPlatos = carrito.reduce((s, i) => s + i.cantidad, 0);
-    const costoEmpaque = llevar ? totalPlatos * 0.25 : 0;
-    const total = subtotal + costoEmpaque;
-    const tiempoMax = Math.max(...carrito.map(i => i.tiempo));
-    const esDeuna = formaPagoActual === 'Deuna' || banco === 'Deuna!';
-
-    const pedido = {
-        id: contadorTicket++,
-        mesa: mesaSeleccionada,
-        items: [...carrito],
-        subtotal: subtotal,
-        empaque: costoEmpaque,
-        total: total,
-        formaPago: esDeuna ? 'Deuna!' : formaPagoActual,
-        banco: banco,
-        lleva: llevar,
-        tiempoEstimado: tiempoMax,
-        horaInicio: new Date(),
-        horaFin: null,
-        estado: formaPagoActual === 'Pendiente' ? 'pendiente' : 'completada'
-    };
-
-    if (formaPagoActual === 'Pendiente') {
-        pedidos.push(pedido);
-        actualizarContadorEspera();
-        alert(`✅ Cuenta guardada en ESPERA\nMesa: ${mesaSeleccionada}\nPlatos: ${totalPlatos} — Total: $${total.toFixed(2)}`);
-    } else {
-        pedidosCocina.push(pedido);
-        historialVentas.push(pedido);
-        alert(`✅ Pedido registrado\nMesa: ${mesaSeleccionada}\nTotal: $${total.toFixed(2)}\n⏱ Tiempo est: ${tiempoMax} min\nPago: ${esDeuna ? 'Deuna!' : formaPagoActual}${banco && banco !== 'Deuna!' ? ' - ' + banco : ''}`);
-    }
-
-    carrito = [];
-    document.getElementById('llevar').checked = false;
-    mesaSeleccionada = null;
-    actualizarCarrito();
-    cerrarMesas();
-    actualizarVistaCocina();
-    actualizarReportes();
-    guardarEstado();
-}
-
-// ================= CUENTAS EN ESPERA (Directriz 3) =================
-function actualizarContadorEspera() {
-    document.getElementById('cont-espera').textContent = pedidos.length;
-}
-
-function abrirModalEspera() {
-    const cont = document.getElementById('lista-espera');
-    if (pedidos.length === 0) {
-        cont.innerHTML = '<p style="color:var(--texto-claro);text-align:center;padding:15px;">No hay cuentas en espera</p>';
-    } else {
-        cont.innerHTML = pedidos.map((p, i) => {
-            const numPlatos = p.items.reduce((s, it) => s + it.cantidad, 0);
-            const detalle = p.items.map(it => `${it.cantidad}x ${it.nombre}`).join(', ');
-            return `<div class="fila-espera">
-                <div>
-                    <strong>${typeof p.mesa === 'number' ? 'Mesa ' + p.mesa : p.mesa}</strong><br>
-                    <small style="color:var(--texto-claro);">${detalle}</small><br>
-                    <small>${numPlatos} plato(s) — <strong>$${p.total.toFixed(2)}</strong></small>
-                </div>
-                <button class="btn btn-azul" onclick="recuperarPedido(${i})">Recuperar</button>
-            </div>`;
-        }).join('');
-    }
-    document.getElementById('modal-espera').style.display = 'flex';
-}
-
-function cerrarModalEspera() {
-    document.getElementById('modal-espera').style.display = 'none';
-}
-
-function recuperarPedido(indice) {
-    const p = pedidos[indice];
-    if (!p) return;
-    // Reinyectar platos y cantidades fusionándolos con el carrito activo
-    p.items.forEach(it => {
-        const existente = carrito.find(c => c.id === it.id);
-        if (existente) {
-            existente.cantidad += it.cantidad;
-        } else {
-            carrito.push({...it});
-        }
-    });
-    mesaSeleccionada = p.mesa;
-    document.getElementById('llevar').checked = p.empaque > 0;
-    // Una vez recuperada, se elimina de la lista para evitar duplicados
-    pedidos.splice(indice, 1);
-    actualizarContadorEspera();
-    guardarEstado();
-    cerrarModalEspera();
-    actualizarCarrito();
-    alert(`Cuenta de ${typeof p.mesa === 'number' ? 'Mesa ' + p.mesa : p.mesa} cargada al carrito. Puede añadir más platos o cobrarla.`);
-}
-
-// ================= COCINA / KDS =================
-// Requerimiento 7: agrupador de platos duplicados en lote
-function actualizarLote() {
-    const cont = document.getElementById('lote-badges');
-    if (!cont) return;
-    const conteo = {};
-    pedidosCocina.forEach(p => p.items.forEach(it => {
-        conteo[it.nombre] = (conteo[it.nombre] || 0) + it.cantidad;
-    }));
-    const repetidos = Object.entries(conteo).filter(([, c]) => c > 1);
-    if (repetidos.length === 0) {
-        cont.innerHTML = '<span style="color:var(--texto-claro);font-size:.85rem;">Sin platos duplicados en cola — cocine una tanda por pedido</span>';
-        return;
-    }
-    repetidos.sort((a, b) => b[1] - a[1]);
-    cont.innerHTML = repetidos.map(([nombre, c]) =>
-        `<span class="lote-badge">🍲 ${nombre}<b>x${c}</b></span>`).join('');
-}
-
-function actualizarVistaCocina() {
-    const contenedor = document.getElementById('cola-cocina');
-    actualizarLote();
-
-    if (pedidosCocina.length === 0) {
-        contenedor.innerHTML = '<p style="color:var(--texto-claro);">No hay pedidos en preparación</p>';
-        return;
-    }
-
-    let html = '';
-    pedidosCocina.forEach(pedido => {
-        const minutosTranscurridos = Math.floor((new Date() - new Date(pedido.horaInicio)) / 60000);
-        let claseSemaforo = 'verde';
-        if (minutosTranscurridos >= tiempoLimiteRojo) claseSemaforo = 'rojo';
-        else if (minutosTranscurridos >= tiempoLimiteAmarillo) claseSemaforo = 'amarillo';
-
-        let itemsHtml = '';
-        pedido.items.forEach(item => {
-            itemsHtml += `<div class="tkt-item" id="item-${pedido.id}-${item.id}" onclick="tacharItem(${pedido.id}, ${item.id})">
-                ☐ ${item.cantidad}x ${item.nombre}
-            </div>`;
-        });
-
-        html += `<div class="ticket-kds ${claseSemaforo}">
-            <div class="tkt-head">
-                <div><strong>#${pedido.id}</strong> — Mesa: ${pedido.mesa}</div>
-                <div style="font-weight:bold;">⏱ ${minutosTranscurridos} min</div>
-            </div>
-            <div class="tkt-body">
-                <div style="font-size:.85rem;color:var(--texto-claro);margin-bottom:10px;">
-                    Tiempo estimado: ${pedido.tiempoEstimado} min
-                </div>
-                ${itemsHtml}
-            </div>
-            <div class="tkt-foot">
-                <button class="btn-listo" onclick="pedidoListo(${pedido.id})">✅ Pedido Listo</button>
-            </div>
-        </div>`;
-    });
-    contenedor.innerHTML = html;
-}
-
-function tacharItem(idPedido, idItem) {
-    if (rolActual === 'Salon') return; // Salón solo monitorea la cola
-    const item = document.getElementById(`item-${idPedido}-${idItem}`);
-    if (item) {
-        item.classList.toggle('hecho');
-        const texto = item.textContent.replace('☐ ', '');
-        if (item.classList.contains('hecho')) {
-            item.innerHTML = `<s>${texto}</s>`;
-        } else {
-            item.innerHTML = `☐ ${texto}`;
-        }
-    }
-}
-
-function pedidoListo(idPedido) {
-    if (rolActual === 'Salon') {
-        alert('Solo el equipo de Cocina puede despachar comandas.');
-        return;
-    }
-    const index = pedidosCocina.findIndex(p => p.id === idPedido);
-    if (index !== -1) {
-        const registro = historialVentas.find(v => v.id === idPedido);
-        if (registro) registro.horaFin = new Date();
-        pedidosCocina.splice(index, 1);
-        actualizarVistaCocina();
-        actualizarReportes();
-        alert('✅ Pedido marcado como LISTO');
-    }
-}
-
-setInterval(actualizarVistaCocina, 3000);
-
-// ================= REPORTES (Directriz 4 y 5) =================
-function registrarGasto() {
-    const desc = document.getElementById('gasto-desc').value.trim();
-    const monto = parseFloat(document.getElementById('gasto-monto').value);
-    if (!desc || isNaN(monto) || monto <= 0) {
-        alert('Ingrese una descripción y un monto válido de egreso.');
-        return;
-    }
-    gastos.push({desc: desc, monto: monto, hora: new Date()});
-    document.getElementById('gasto-desc').value = '';
-    document.getElementById('gasto-monto').value = '';
-    guardarEstado();
-    actualizarReportes();
-}
-
-function actualizarReportes() {
-    // Solo cuentas completadas; las anuladas se descuentan del arqueo
-    const validas = historialVentas.filter(v => v.estado !== 'anulada');
-
-    const brutos = validas.reduce((s, v) => s + v.total, 0);
-    const totalGastos = gastos.reduce((s, g) => s + g.monto, 0);
-    const utilidad = brutos - totalGastos;
-
-    // Conciliación: toda venta con banco asignado se desglosa por entidad
-    const tPichincha = validas.filter(v => v.banco === 'Banco Pichincha').reduce((s, v) => s + v.total, 0);
-    const tGuayaquil = validas.filter(v => v.banco === 'Banco Guayaquil').reduce((s, v) => s + v.total, 0);
-    const tProdubanco = validas.filter(v => v.banco === 'Produbanco').reduce((s, v) => s + v.total, 0);
-    const tDeuna = validas.filter(v => v.banco === 'Deuna!').reduce((s, v) => s + v.total, 0);
-
-    document.getElementById('r-ventas').textContent = '$' + brutos.toFixed(2);
-    document.getElementById('r-gastos').textContent = '$' + totalGastos.toFixed(2);
-    document.getElementById('r-utilidad').textContent = '$' + utilidad.toFixed(2);
-    document.getElementById('r-b-pichincha').textContent = '$' + tPichincha.toFixed(2);
-    document.getElementById('r-b-guayaquil').textContent = '$' + tGuayaquil.toFixed(2);
-    document.getElementById('r-b-produbanco').textContent = '$' + tProdubanco.toFixed(2);
-    document.getElementById('r-b-deuna').textContent = '$' + tDeuna.toFixed(2);
-
-    // Métricas a la carta: excluye la categoría Almuerzos
-    const aLaCarta = validas.filter(v =>
-        v.horaFin && v.items.some(it => it.categoria !== 'almuerzos')
-    );
-    let txtLento = '—', txtRapido = '—';
-    if (aLaCarta.length > 0) {
-        const conMin = aLaCarta.map(v => ({
-            info: v,
-            min: Math.floor((new Date(v.horaFin) - new Date(v.horaInicio)) / 60000)
-        }));
-        const lento = conMin.reduce((a, b) => b.min > a.min ? b : a);
-        const rapido = conMin.reduce((a, b) => b.min < a.min ? b : a);
-        txtLento = `${lento.min} min · #${lento.info.id} (${lento.info.mesa})`;
-        txtRapido = `${rapido.min} min · #${rapido.info.id} (${rapido.info.mesa})`;
-    }
-    document.getElementById('r-lento').textContent = txtLento;
-    document.getElementById('r-rapido').textContent = txtRapido;
-
-    // Mesa de mayor movimiento por facturación (excluye Para Llevar)
-    const mapaMesas = {};
-    validas.filter(v => v.mesa !== 'Para Llevar').forEach(v => {
-        const clave = typeof v.mesa === 'number' ? 'Mesa ' + v.mesa : v.mesa;
-        mapaMesas[clave] = mapaMesas[clave] || {cant: 0, monto: 0};
-        mapaMesas[clave].cant++;
-        mapaMesas[clave].monto += v.total;
-    });
-    let txtMesaTop = '—';
-    const entradas = Object.entries(mapaMesas);
-    if (entradas.length > 0) {
-        const top = entradas.sort((a, b) => b[1].monto - a[1].monto)[0];
-        txtMesaTop = `${top[0]} · ${top[1].cant} cuenta(s) · $${top[1].monto.toFixed(2)}`;
-    }
-    document.getElementById('r-mesa-top').textContent = txtMesaTop;
-
-    renderGastos();
-    renderHistorial();
-    renderMapaSalon();
-    actualizarMetricasPersonal();
-}
-
-// Requerimiento 7: ranking completo del salón (14 mesas + uniones)
-function renderMapaSalon() {
-    const cont = document.getElementById('rank-mesas');
-    if (!cont) return;
-    const validas = historialVentas.filter(v => v.estado !== 'anulada');
-    const mapa = {};
-    validas.forEach(v => {
-        let clave;
-        if (v.mesa === 'Para Llevar') clave = '📦 Para Llevar';
-        else clave = typeof v.mesa === 'number' ? 'Mesa ' + v.mesa : v.mesa;
-        mapa[clave] = mapa[clave] || {cant: 0, monto: 0};
-        mapa[clave].cant++;
-        mapa[clave].monto += v.total;
-    });
-    const entradas = Object.entries(mapa).sort((a, b) => b[1].monto - a[1].monto);
-    if (entradas.length === 0) {
-        cont.innerHTML = '<tr><td colspan="4" style="color:var(--texto-claro);">Sin ventas registradas hoy</td></tr>';
-        return;
-    }
-    cont.innerHTML = entradas.map(([clave, d], i) => `
-        <tr ${i === 0 ? 'style="background:#fff7ed;font-weight:bold;"' : ''}>
-            <td>${i + 1}</td>
-            <td>${clave}</td>
-            <td>${d.cant} cuenta(s)</td>
-            <td>$${d.monto.toFixed(2)}</td>
-        </tr>`).join('');
-}
-
-// Requerimiento 8: métricas del reloj biométrico (ventana de 7 días)
-function actualizarMetricasPersonal() {
-    const [hA, mA] = horaApertura.split(':').map(Number);
-    const aperturaMin = hA * 60 + mA;
-    const semanaMs = 7 * 24 * 3600000;
-    const ahora = Date.now();
-
-    const porEmp = {};
-    let totalAtraso = 0, totalExceso = 0, totalHoras = 0;
-
-    timbres.forEach(t => {
-        const d = new Date(t.ts);
-        if (ahora - d.getTime() > semanaMs) return;
-        const r = porEmp[t.empId] = porEmp[t.empId] || {
-            nombre: t.nombre, entradas: 0, atraso: 0, exceso: 0, horas: 0,
-            primEnt: null, comida: null
-        };
-        const mins = d.getHours() * 60 + d.getMinutes();
-        if (t.tipo === 'Entrada') {
-            r.entradas++;
-            if (mins > aperturaMin) r.atraso += mins - aperturaMin;
-            if (!r.primEnt) r.primEnt = {fecha: d.toDateString(), hora: d};
-        } else if (t.tipo === 'Comida') {
-            r.comida = d;
-        } else if (t.tipo === 'Regreso') {
-            if (r.comida) {
-                const pausaMin = (d - r.comida) / 60000;
-                if (pausaMin > pausaComidaMax) r.exceso += Math.round(pausaMin - pausaComidaMax);
-                r.comida = null;
-            }
-        } else if (t.tipo === 'Salida') {
-            if (r.primEnt && d.toDateString() === r.primEnt.fecha) {
-                r.horas += (d - r.primEnt.hora) / 3600000;
-                r.primEnt = null;
-            }
-        }
-    });
-
-    Object.values(porEmp).forEach(r => {
-        totalAtraso += r.atraso;
-        totalExceso += r.exceso;
-        totalHoras += r.horas;
-    });
-
-    document.getElementById('p-atraso').textContent = totalAtraso + ' min';
-    document.getElementById('p-exceso').textContent = totalExceso + ' min';
-    document.getElementById('p-horas').textContent = totalHoras.toFixed(1) + ' h';
-
-    const cuerpo = document.getElementById('tabla-personal');
-    const filas = Object.values(porEmp);
-    if (filas.length === 0) {
-        cuerpo.innerHTML = '<tr><td colspan="5" style="color:var(--texto-claro);">Sin timbres en los últimos 7 días</td></tr>';
-    } else {
-        cuerpo.innerHTML = filas.map(r => `
-            <tr>
-                <td>${r.nombre}</td>
-                <td>${r.entradas}</td>
-                <td>${r.atraso} min</td>
-                <td>${r.exceso} min</td>
-                <td>${r.horas.toFixed(2)} h</td>
-            </tr>`).join('');
-    }
-}
-
-// ===== Modal de timbre =====
-let tipoTimbreActual = null;
-function abrirModalTimbre(tipo) {
-    tipoTimbreActual = tipo;
-    document.getElementById('titulo-timbre').textContent = 'Registro: ' + tipo;
-    document.getElementById('pin-empleado').value = '';
-    document.getElementById('modal-timbre').style.display = 'flex';
-    document.getElementById('pin-empleado').focus();
-}
-function cerrarTimbreModal() {
-    document.getElementById('modal-timbre').style.display = 'none';
-}
-function confirmarTimbre() {
-    const pin = document.getElementById('pin-empleado').value.trim();
-    const emp = empleados.find(e => e.pin === pin);
-    if (!emp) {
-        alert('PIN de empleado no registrado. Regístrese primero en Ajustes.');
-        return;
-    }
-    timbres.push({empId: emp.id, nombre: emp.nombre, tipo: tipoTimbreActual, ts: new Date().toISOString()});
-    guardarEstado();
-    cerrarTimbreModal();
-    actualizarReportes();
-    alert(`✅ ${emp.nombre}: ${tipoTimbreActual} registrado a las ${new Date().toLocaleTimeString()}`);
-}
-
-// Requerimiento 6: archivo de jornada y exportación CSV
-function archivarJornada() {
-    const validas = historialVentas.filter(v => v.estado !== 'anulada');
-    if (validas.length === 0 && gastos.length === 0) {
-        alert('No hay movimientos registrados en el día.');
-        return;
-    }
-    if (!confirm('¿Archivar la jornada actual en el historial y limpiar el turno?')) return;
-
-    const brutos = validas.reduce((s, v) => s + v.total, 0);
-    const gastosTotal = gastos.reduce((s, g) => s + g.monto, 0);
-    const snapshot = {
-        fecha: new Date().toISOString(),
-        cant: validas.length,
-        brutos: brutos,
-        gastosTotal: gastosTotal,
-        utilidad: brutos - gastosTotal,
-        bancos: {
-            'Banco Pichincha': validas.filter(v => v.banco === 'Banco Pichincha').reduce((s, v) => s + v.total, 0),
-            'Banco Guayaquil': validas.filter(v => v.banco === 'Banco Guayaquil').reduce((s, v) => s + v.total, 0),
-            'Produbanco': validas.filter(v => v.banco === 'Produbanco').reduce((s, v) => s + v.total, 0),
-            'Deuna!': validas.filter(v => v.banco === 'Deuna!').reduce((s, v) => s + v.total, 0)
-        },
-        ventas: validas.map(v => ({...v, items: v.items.map(i => ({...i}))})),
-        gastos: gastos.map(g => ({...g}))
-    };
-    historialJornadas.push(snapshot);
-    try { localStorage.setItem(LS_JORNADAS, JSON.stringify(historialJornadas)); } catch(e) {}
-
-    historialVentas = [];
-    gastos = [];
-    pedidos = [];
-    pedidosCocina = [];
-    timbres = [];
-    guardarEstado();
-    actualizarContadorEspera();
-    actualizarVistaCocina();
-    actualizarReportes();
-    renderHistorialJornadas();
-    alert('🔒 Jornada archivada en el historial. Turno limpio para el nuevo día.');
-}
-
-function renderHistorialJornadas() {
-    const cont = document.getElementById('lista-jornadas');
-    if (!cont) return;
-    if (historialJornadas.length === 0) {
-        cont.innerHTML = '<p style="color:var(--texto-claro);font-size:.85rem;">Aún no hay jornadas archivadas.</p>';
-        return;
-    }
-    cont.innerHTML = historialJornadas.slice().reverse().map((j, i) => {
-        const fecha = new Date(j.fecha).toLocaleDateString() + ' ' + new Date(j.fecha).toLocaleTimeString();
-        const idx = historialJornadas.length - 1 - i;
-        return `<div class="jornada-row">
+    
+    contenedor.innerHTML = carrito.map((item, index) => `
+        <div class="item-pedido">
             <div>
-                <strong>📅 ${fecha}</strong> — ${j.cant} cuenta(s)<br>
-                <small>Brutos $${j.brutos.toFixed(2)} · Gastos $${j.gastosTotal.toFixed(2)} · <strong>Utilidad $${j.utilidad.toFixed(2)}</strong></small><br>
-                <small style="color:var(--texto-claro);">Pichincha $${j.bancos['Banco Pichincha'].toFixed(2)} · Guayaquil $${j.bancos['Banco Guayaquil'].toFixed(2)} · Produbanco $${j.bancos['Produbanco'].toFixed(2)} · Deuna! $${j.bancos['Deuna!'].toFixed(2)}</small>
+                <strong>${item.nombre}</strong>
+                ${paraLlevar ? '<span style="font-size:.7rem;color:var(--amarillo);">🏠 Para llevar</span>' : ''}
+                <br>
+                <small>$${item.precio.toFixed(2)} c/u</small>
             </div>
-            <button class="btn btn-gris" onclick="descargarCSVJornada(${idx})">⬇️ CSV</button>
-        </div>`;
-    }).join('');
+            <div class="cantidad-controles">
+                <button class="btn-cant" onclick="cambiarCantidad(${index}, -1)">−</button>
+                <strong>${item.cantidad}</strong>
+                <button class="btn-cant" onclick="cambiarCantidad(${index}, 1)">+</button>
+            </div>
+        </div>
+    `).join('');
+    
+    const subtotal = carrito.reduce((sum, item) => sum + (item.precio * item.cantidad), 0);
+    document.getElementById('subtotal').textContent = `$${subtotal.toFixed(2)}`;
+    document.getElementById('total').textContent = `$${subtotal.toFixed(2)}`;
 }
 
-function filasCSV(ventas) {
-    const head = ['Fecha','Hora','Ticket','Mesa','Items','Subtotal','Empaque','Total','Pago','Banco'];
-    const rows = ventas.filter(v => v.estado !== 'anulada').map(v => [
-        new Date(v.horaInicio).toLocaleDateString(),
-        new Date(v.horaInicio).toLocaleTimeString(),
-        '#' + v.id,
-        typeof v.mesa === 'number' ? 'Mesa ' + v.mesa : v.mesa,
-        v.items.map(i => i.cantidad + 'x ' + i.nombre).join(' | '),
-        v.subtotal.toFixed(2),
-        v.empaque.toFixed(2),
-        v.total.toFixed(2),
-        v.formaPago || '',
-        v.banco || ''
-    ]);
-    return [head].concat(rows);
-}
-
-function descargarCSV(nombre, filas) {
-    const csv = '﻿' + filas.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(';')).join('\n');
-    const blob = new Blob([csv], {type: 'text/csv;charset=utf-8'});    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = nombre;
-    a.click();
-}
-
-function descargarCSVActual() {
-    if (historialVentas.length === 0) { alert('No hay ventas hoy para exportar.'); return; }
-    const hoy = new Date().toISOString().slice(0, 10);
-    descargarCSV('ventas-' + hoy + '.csv', filasCSV(historialVentas));
-}
-
-function descargarCSVJornada(idx) {
-    const j = historialJornadas[idx];
-    if (!j) return;
-    const fecha = new Date(j.fecha).toISOString().slice(0, 10);
-    descargarCSV('ventas-jornada-' + fecha + '.csv', filasCSV(j.ventas));
-}
-
-// ===== Empleados (Requerimiento 8) =====
-function registrarEmpleado() {
-    const nombre = document.getElementById('emp-nombre').value.trim();
-    const pin = document.getElementById('emp-pin').value.trim();
-    if (!nombre || !/^\d{4}$/.test(pin)) {
-        alert('Indique el nombre y un PIN de 4 dígitos.');
+// Actualizar vista cuando cambia el check "para llevar"
+document.getElementById('para-llevar').addEventListener('change', actualizarVistaCarrito);
+<!-- PARTE 6B FINAL -->
+<!-- PARTE 7 INICIO -->
+// ======================================
+// ✅ CONFIRMAR PEDIDO — Enviar a Cocina
+// ======================================
+function confirmarPedido() {
+    if (carrito.length === 0) {
+        alert('⚠️ El carrito está vacío');
         return;
     }
-    if (empleados.some(e => e.pin === pin)) {
-        alert('Ese PIN ya está registrado.');
+    
+    const paraLlevar = document.getElementById('para-llevar').checked;
+    const nuevoPedido = {
+        id: Date.now(),
+        hora: new Date().toLocaleTimeString('es-EC', { hour:'2-digit', minute:'2-digit' }),
+        items: carrito.map(i => ({...i})),
+        paraLlevar: paraLlevar,
+        total: carrito.reduce((sum, i) => sum + (i.precio * i.cantidad), 0),
+        estado: 'pendiente',
+        cajero: usuarioActual?.rol || 'Caja'
+    };
+    
+    // Guardar localmente
+    pedidosLocales.unshift(nuevoPedido);
+    localStorage.setItem('pos_pedidos', JSON.stringify(pedidosLocales));
+    
+    // Enviar a Cocina via Firebase
+if (window.enviarACocina) {
+    window.enviarACocina(nuevoPedido);
+    console.log("📤 Pedido enviado a Firebase:", nuevoPedido.id);
+}
+    
+    // Limpiar carrito
+    carrito = [];
+    document.getElementById('para-llevar').checked = false;
+    actualizarVistaCarrito();
+    
+    alert('✅ Pedido confirmado y enviado a Cocina');
+    actualizarReportes();
+}
+
+// ======================================
+// 🍳 VISTA COCINA — Renderizar y Marcar Listo
+// ======================================
+function renderizarPedidosCocina() {
+    const contenedor = document.getElementById('lista-pedidos-cocina');
+    const pendientes = pedidosLocales.filter(p => p.estado !== 'completado');
+    
+    if (pendientes.length === 0) {
+        contenedor.innerHTML = '<p style="text-align:center;color:var(--texto-claro);grid-column:1/-1;padding:40px;">✅ Sin pedidos pendientes</p>';
         return;
     }
-    empleados.push({id: Date.now(), nombre: nombre, pin: pin});
-    document.getElementById('emp-nombre').value = '';
-    document.getElementById('emp-pin').value = '';
-    guardarEstado();
-    renderEmpleados();
-    alert('✅ Empleado registrado: ' + nombre);
+    
+    contenedor.innerHTML = pendientes.map(pedido => `
+        <div class="tarjeta-pedido">
+            <h4>
+                #${String(pedido.id).slice(-4)}
+                <span class="hora-pedido">${pedido.hora} ${pedido.paraLlevar ? '🏠 Llevar' : '🍽️ Mesa'}</span>
+            </h4>
+            <div class="lista-items">
+                ${pedido.items.map(item => `
+                    <div class="item-cocina">
+                        ${item.cantidad}× ${item.nombre}
+                    </div>
+                `).join('')}
+            </div>
+            <strong>Total: $${pedido.total.toFixed(2)}</strong>
+            <button class="btn-listo" onclick="marcarListo(${pedido.id})">✅ ¡Listo!</button>
+        </div>
+    `).join('');
 }
 
-function renderEmpleados() {
-    const cont = document.getElementById('lista-empleados');
-    if (!cont) return;
-    cont.innerHTML = empleados.map(e =>
-        `<div class="fila-empleado"><span>${e.nombre}</span><span>PIN: ${e.pin[0]}•••</span></div>`
-    ).join('');
-}
-
-function renderGastos() {
-    const cont = document.getElementById('lista-gastos');
-    if (gastos.length === 0) {
-        cont.innerHTML = '<p style="color:var(--texto-claro);font-size:.85rem;">Sin egresos registrados hoy</p>';
-        return;
-    }
-    cont.innerHTML = gastos.map(g => `
-        <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--borde);font-size:.85rem;">
-            <span>${g.desc}</span>
-            <span style="color:var(--rojo);font-weight:bold;">-$${g.monto.toFixed(2)}</span>
-        </div>`).join('');
-}
-
-function anularVenta(id) {
-    const v = historialVentas.find(x => x.id === id);
-    if (!v || v.estado === 'anulada') return;
-    if (confirm('¿Anular esta venta? Se descontará automáticamente del arqueo del día.')) {
-        v.estado = 'anulada';
-        guardarEstado();
+function marcarListo(idPedido) {
+    const pedido = pedidosLocales.find(p => p.id === idPedido);
+    if (pedido) {
+        pedido.estado = 'completado';
+        // Mover a historial
+        historial.unshift({ ...pedido, fechaCompletado: new Date().toLocaleString('es-EC') });
+        localStorage.setItem('pos_historial', JSON.stringify(historial));
+        // Actualizar lista activa
+        pedidosLocales = pedidosLocales.filter(p => p.id !== idPedido);
+        localStorage.setItem('pos_pedidos', JSON.stringify(pedidosLocales));
+        renderizarPedidosCocina();
         actualizarReportes();
     }
 }
 
-function renderHistorial() {
-    const cont = document.getElementById('historial');
-    if (historialVentas.length === 0) {
-        cont.innerHTML = '<p style="color:var(--texto-claro);">No hay ventas registradas hoy</p>';
+// ======================================
+// 🔄 ESCUCHAR ACTUALIZACIONES DE FIREBASE
+// ======================================
+function iniciarEscuchaCocina() {
+    if (escuchandoCocina) return;
+    escuchandoCocina = true;
+    
+    // Cargar pedidos guardados al entrar
+    renderizarPedidosCocina();
+    
+    // Comprobar actualizaciones cada 3 segundos
+    setInterval(() => {
+        renderizarPedidosCocina();
+    }, 3000);
+}
+
+// ======================================
+// 📊 REPORTES — Actualizar Resumen del Día
+// ======================================
+function actualizarReportes() {
+    const hoy = new Date().toLocaleDateString('es-EC');
+    const pedidosHoy = historial.filter(p => {
+        const fecha = new Date(p.fechaCompletado).toLocaleDateString('es-EC');
+        return fecha === hoy;
+    });
+    
+    const totalVentas = pedidosHoy.reduce((sum, p) => sum + p.total, 0);
+    document.getElementById('ventas-dia').textContent = `$${totalVentas.toFixed(2)}`;
+    document.getElementById('pedidos-totales').textContent = historial.length;
+    document.getElementById('pedidos-en-cocina').textContent = pedidosLocales.filter(p => p.estado !== 'completado').length;
+    document.getElementById('pedidos-completados').textContent = pedidosHoy.length;
+    
+    // Historial detallado
+    const contenedorHistorial = document.getElementById('historial-pedidos');
+    if (historial.length === 0) {
+        contenedorHistorial.innerHTML = '<p style="color:var(--texto-claro);">Aún no hay pedidos registrados hoy.</p>';
         return;
     }
-    let html = '<div style="background:white;border-radius:8px;padding:15px;">';
-    historialVentas.slice().reverse().forEach(p => {
-        const anulada = p.estado === 'anulada';
-        const hora = new Date(p.horaInicio).toLocaleTimeString();
-        const bancoInfo = p.banco ? ` — ${p.banco}` : '';
-        const detalle = p.items.map(i => `${i.cantidad}x ${i.nombre}`).join(', ');
-        html += `<div style="border-bottom:1px solid var(--borde);padding:10px 0;${anulada ? 'opacity:.5;text-decoration:line-through;' : ''}">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-                <div>
-                    <strong>#${p.id}</strong> — ${typeof p.mesa === 'number' ? 'Mesa ' + p.mesa : p.mesa} — ${hora}${anulada ? ' — ANULADA' : ''}<br>
-                    <small>${detalle}</small><br>
-                    <strong>$${p.total.toFixed(2)}</strong> — ${p.formaPago}${bancoInfo}
-                </div>
-                ${!anulada ? `<button class="btn btn-gris" onclick="anularVenta(${p.id})">Anular</button>` : ''}
-            </div>
-        </div>`;
+    
+    contenedorHistorial.innerHTML = historial.slice(0, 10).map(p => `
+        <div style="padding:10px;border-bottom:1px solid var(--borde);">
+            <strong>#${String(p.id).slice(-4)}</strong> — ${p.hora}
+            <span style="float:right;font-weight:bold;">$${p.total.toFixed(2)}</span>
+            <br>
+            <small style="color:var(--texto-claro);">${p.items.map(i=>i.nombre).join(', ')}</small>
+        </div>
+    `).join('');
+}
+</script>
+<!-- PARTE 7 FINAL -->
+<!-- PARTE 8 INICIO -->
+<script type="module">
+// ======================================
+// 🔥 CONEXIÓN FIREBASE — Caja ↔ Cocina en tiempo real
+// ======================================
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getFirestore, collection, addDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyB8GibxbJJh8qZx2KtM90_D7YV59aP9iZY",
+  authDomain: "caja-cocina.firebaseapp.com",
+  projectId: "caja-cocina",
+  storageBucket: "caja-cocina.firebasestorage.app",
+  messagingSenderId: "118596050925",
+  appId: "1:118596050925:web:5c602a3c33a432e8c651e4",
+  measurementId: "G-MQCS25B6F5"
+};
+
+// Inicializar Firebase
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+// ✅ Enviar pedido a Cocina desde Caja
+window.enviarACocina = async function(pedido) {
+  try {
+    await addDoc(collection(db, "pedidos"), pedido);
+    console.log("✅ Pedido enviado a Cocina:", pedido.id);
+  } catch (e) {
+    console.error("❌ Error enviando a Firebase:", e);
+    // Si no hay internet, se guarda localmente (ya lo hace la Parte 7)
+  }
+};
+
+// 🔄 Escuchar nuevos pedidos en Cocina
+let escuchaActiva = false;
+
+window.activarEscuchaFirebase = function() {
+  if (escuchaActiva) return;
+  escuchaActiva = true;
+  
+  const q = query(collection(db, "pedidos"), orderBy("hora", "desc"));
+  
+  onSnapshot(q, (snapshot) => {
+    snapshot.docChanges().forEach((change) => {
+      if (change.type === "added") {
+        const nuevoPedido = change.doc.data();
+        console.log("📥 Nuevo pedido recibido:", nuevoPedido);
+        
+        // Reproducir sonido de aviso
+        const audio = document.getElementById('sonido-nuevo-pedido');
+        if (audio) {
+          audio.currentTime = 0;
+          audio.play().catch(() => {});
+        }
+        
+        // Agregar a la lista local si no existe
+        const existe = pedidosLocales.find(p => p.id === nuevoPedido.id);
+        if (!existe) {
+          pedidosLocales.unshift(nuevoPedido);
+          localStorage.setItem('pos_pedidos', JSON.stringify(pedidosLocales));
+          renderizarPedidosCocina();
+        }
+      }
     });
-    html += '</div>';
-    cont.innerHTML = html;
-}
+  });
+};
 
-// ================= AJUSTES =================
-function cargarTiemposGuardados() {
-    const amarillo = localStorage.getItem('tiempoAmarillo');
-    const rojo = localStorage.getItem('tiempoRojo');
-    if (amarillo) tiempoLimiteAmarillo = parseInt(amarillo);
-    if (rojo) tiempoLimiteRojo = parseInt(rojo);
-    document.getElementById('t-amarillo').value = tiempoLimiteAmarillo;
-    document.getElementById('t-rojo').value = tiempoLimiteRojo;
-}
-
-function guardarTiempos() {
-    tiempoLimiteAmarillo = parseInt(document.getElementById('t-amarillo').value);
-    tiempoLimiteRojo = parseInt(document.getElementById('t-rojo').value);
-    horaApertura = document.getElementById('cfg-apertura').value || '08:00';
-    pausaComidaMax = parseInt(document.getElementById('cfg-pausa').value) || 30;
-    localStorage.setItem('tiempoAmarillo', tiempoLimiteAmarillo);
-    localStorage.setItem('tiempoRojo', tiempoLimiteRojo);
-    guardarEstado();
-    actualizarReportes();
-    alert('✅ Reglas de operación guardadas (tiempos, hora de entrada y pausa de comida)');
-}
+// Iniciar escucha automáticamente al cargar
+document.addEventListener('DOMContentLoaded', () => {
+  setTimeout(() => {
+    // Siempre escuchar, aunque aún no haya sesión iniciada
+    window.activarEscuchaFirebase();
+  }, 500);
+});
+</script>
+<!-- PARTE 8 FINAL -->
+<!-- PARTE 9 INICIO -->
+<script>
+// ======================================
+// 🔄 SINCRONIZACIÓN LOCAL Y CARGA INICIAL
+// ======================================
+document.addEventListener('DOMContentLoaded', function() {
+    // Cargar pedidos guardados al iniciar
+    const guardados = localStorage.getItem('pos_pedidos');
+    if (guardados) {
+        pedidosLocales = JSON.parse(guardados);
+    }
+    
+    const guardadosHistorial = localStorage.getItem('pos_historial');
+    if (guardadosHistorial) {
+        historial = JSON.parse(guardadosHistorial);
+    }
+    
+    // Si ya hay sesión activa, actualizar reportes
+    if (usuarioActual) {
+        actualizarReportes();
+    }
+});
 </script>
 
 </body>
 </html>
+<!-- PARTE 9 FINAL -->
