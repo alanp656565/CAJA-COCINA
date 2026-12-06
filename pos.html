@@ -2361,6 +2361,86 @@ async function enviarACocina(pedido) {
     localStorage.setItem('pos_pedidos_cocina', JSON.stringify(pedidos));
   }
 }
+// ======================================
+// 🔐 FUNCIONES DE INICIO DE SESIÓN Y NAVEGACIÓN
+// ======================================
+let usuarioActual = null;
+let pinAdmin = '1234'; // Puedes cambiar este PIN por el que quieras
+
+function seleccionarRol(rol) {
+  if (rol === 'Admin') {
+    document.getElementById('modal-pin').style.display = 'block';
+  } else {
+    // Salon o Cocina — entrar directamente
+    entrarAlSistema(rol);
+  }
+}
+
+function cerrarPin() {
+  document.getElementById('modal-pin').style.display = 'none';
+  document.getElementById('pin-input').value = '';
+}
+
+function verificarPin() {
+  const pinIngresado = document.getElementById('pin-input').value;
+  if (pinIngresado === pinAdmin) {
+    entrarAlSistema('Admin');
+    cerrarPin();
+  } else {
+    alert('❌ PIN incorrecto. Inténtelo de nuevo');
+    document.getElementById('pin-input').value = '';
+  }
+}
+
+function entrarAlSistema(rol) {
+  usuarioActual = { rol: rol, inicial: rol.charAt(0) };
+  document.getElementById('login').style.display = 'none';
+  document.getElementById('barra').style.display = 'flex';
+  document.getElementById('main').style.display = 'block';
+  
+  // Si es Cocina, mostrar solo la vista de cocina
+  if (rol === 'Cocina') {
+    cambiarVista('cocina');
+    document.body.classList.add('solo-cocina');
+    document.getElementById('btn-cocina-inicio').style.display = 'block';
+    // Ocultar pestañas que no necesita cocina
+    document.getElementById('tab1').style.display = 'none';
+    document.getElementById('tab3').style.display = 'none';
+    document.getElementById('tab4').style.display = 'none';
+  } else {
+    document.body.classList.remove('solo-cocina');
+  }
+}
+
+function cambiarVista(nombreVista) {
+  // Quitar activo de todas las pestañas
+  document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('activo'));
+  // Ocultar todas las vistas
+  document.querySelectorAll('.vista').forEach(vista => vista.classList.remove('activa'));
+  
+  // Activar la seleccionada
+  document.getElementById(nombreVista).classList.add('activa');
+  
+  // Marcar pestaña activa
+  if (nombreVista === 'caja') document.getElementById('tab1').classList.add('activo');
+  if (nombreVista === 'cocina') document.getElementById('tab2').classList.add('activo');
+  if (nombreVista === 'reportes') document.getElementById('tab3').classList.add('activo');
+  if (nombreVista === 'ajustes') document.getElementById('tab4').classList.add('activo');
+}
+
+function cerrarSesion() {
+  if (confirm('¿Seguro que desea cerrar sesión?')) {
+    usuarioActual = null;
+    document.getElementById('login').style.display = 'flex';
+    document.getElementById('barra').style.display = 'none';
+    document.getElementById('main').style.display = 'none';
+    document.body.classList.remove('solo-cocina');
+  }
+}
+
+function volverAlInicio() {
+  cerrarSesion();
+}
 
 </script>
 
