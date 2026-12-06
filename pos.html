@@ -1,19 +1,12 @@
-<!--
-Sistema POS — El Manglar de los Cangrejos
-Copyright © 2026 [El Manglar de los Cangrejos]. Todos los derechos reservados.
-
-Este software es propiedad exclusiva de su autor.
-No se permite copiar, modificar, distribuir ni vender
-ninguna parte de este código sin autorización por escrito.
--->
+<!-- PARTE 1 INICIO -->
 <!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>POS - El Manglar de los Cangrejos</title>
+<title>🦀 El Manglar de los Cangrejos — POS</title>
 <style>
-:root{--azul:#2563eb;--azul-osc:#1d4ed8;--fondo:#f3f4f6;--borde:#e5e7eb;--texto:#1f2937;--texto-claro:#6b7280;--verde:#059669;--amarillo:#d97706;--rojo:#dc2626;}
+:root{--azul:#2563eb;--azul-osc:#1d4ed8;--fondo:#f3f4f6;--borde:#e5e7eb;--texto:#1f2937;--texto-claro:#6b7280;--verde:#059669;--amarillo:#d97706;--rojo:#dc2626;--rosa:#db2777;--morado:#7c3aed;}
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif;}
 body{background:var(--fondo);color:var(--texto);height:100vh;overflow:hidden;}
 
@@ -27,7 +20,7 @@ body{background:var(--fondo);color:var(--texto);height:100vh;overflow:hidden;}
 .btn-rol span{font-size:2.5rem;}
 
 /* === MODAL PIN === */
-.modal-pin{display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:white;padding:30px;border-radius:12px;box-shadow:0 5px 20px rgba(0,0,0,0.2);z-index:10000;width:320px;}
+.modal-pin{display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:white;padding:30px;border-radius:12px;box-shadow:0 5px 20px rgba(0,0,0,0.2);z-index:10000;width:340px;}
 .modal-pin h3{text-align:center;margin-bottom:15px;}
 .modal-pin input{width:100%;padding:12px;border:2px solid var(--borde);border-radius:8px;text-align:center;font-size:1.2rem;margin-bottom:15px;}
 .modal-botones{display:flex;gap:10px;}
@@ -38,14 +31,63 @@ body{background:var(--fondo);color:var(--texto);height:100vh;overflow:hidden;}
 /* === BARRA SUPERIOR === */
 .barra-superior{display:none;background:var(--azul);color:white;padding:12px 20px;justify-content:space-between;align-items:center;}
 .barra-superior h2{font-size:1.1rem;}
+.nav-tabs{display:flex;gap:8px;}
+.nav-tab{background:rgba(255,255,255,.1);color:white;border:none;padding:8px 14px;border-radius:6px;cursor:pointer;font-weight:bold;}
+.nav-tab.activo{background:white;color:var(--azul);}
 .btn-cerrar{background:var(--rojo);color:white;border:none;padding:8px 15px;border-radius:6px;cursor:pointer;font-weight:bold;}
 
-/* === CONTENIDO PRINCIPAL === */
-.contenido-principal{display:none;padding:20px;}
+/* === CONTENEDOR DE VISTAS === */
+.contenedor-vistas{display:none;height:calc(100vh - 56px);overflow:hidden;}
+.vista{display:none;padding:20px;height:100%;overflow-y:auto;}
+.vista.activa{display:block;}
+
+/* === VISTA CAJA / SALÓN === */
+.caja-layout{display:flex;gap:20px;height:100%;}
+.area-menu{width:65%;}
+.area-carrito{width:35%;background:white;border-radius:12px;padding:15px;display:flex;flex-direction:column;}
+.categorias{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;}
+.btn-categoria{border:2px solid transparent;background:#f9fafb;padding:10px 16px;border-radius:8px;cursor:pointer;font-weight:bold;}
+.btn-categoria.activa{border-color:var(--azul);background:#eff6ff;}
+.grid-platos{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;}
+.tarjeta-plato{background:white;border-radius:10px;padding:12px;cursor:pointer;border:1px solid var(--borde);}
+.tarjeta-plato h4{font-size:.9rem;margin-bottom:5px;}
+.tarjeta-plato .precio{font-weight:bold;color:var(--azul);font-size:1.1rem;}
+.carrito-titulo{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;}
+.btn-vaciar{background:none;border:none;color:var(--rojo);cursor:pointer;font-weight:bold;}
+.item-pedido{display:flex;justify-content:space-between;align-items:center;padding:10px;background:var(--fondo);border-radius:6px;margin-bottom:8px;}
+.cantidad-controles{display:flex;align-items:center;gap:8px;}
+.btn-cant{width:26px;height:26px;border:none;background:var(--borde);border-radius:50%;cursor:pointer;font-weight:bold;}
+.carrito-total{margin-top:auto;padding-top:15px;border-top:1px solid var(--borde);}
+.fila-total{display:flex;justify-content:space-between;padding:6px 0;}
+.fila-total.grande{font-size:1.3rem;font-weight:bold;border-top:2px solid var(--borde);padding-top:10px;margin-top:4px;}
+.btn-pagar{width:100%;background:var(--verde);color:white;border:none;padding:14px;border-radius:8px;font-size:1.1rem;font-weight:bold;cursor:pointer;margin-top:15px;}
+.check-llevar{margin-bottom:12px;display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:bold;}
+
+/* === VISTA COCINA === */
+.pedidos-cocina{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:15px;}
+.tarjeta-pedido{background:white;border-radius:10px;border-top:6px solid var(--azul);padding:15px;box-shadow:0 2px 6px rgba(0,0,0,.08);}
+.tarjeta-pedido.tiempo-alerta{border-top-color:var(--amarillo);}
+.tarjeta-pedido.tiempo-vencido{border-top-color:var(--rojo);}
+.tarjeta-pedido h4{margin-bottom:10px;display:flex;justify-content:space-between;}
+.hora-pedido{font-size:.8rem;color:var(--texto-claro);font-weight:normal;}
+.lista-items{margin-bottom:12px;}
+.item-cocina{padding:4px 0;border-bottom:1px solid var(--fondo);}
+.btn-listo{width:100%;background:var(--verde);color:white;border:none;padding:8px;border-radius:6px;cursor:pointer;font-weight:bold;}
+.sonido-aviso{display:none;}
+
+/* === VISTA REPORTES === */
+.tarjetas-resumen{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:15px;margin-bottom:25px;}
+.tarjeta{background:white;border-radius:10px;padding:18px;border-left:4px solid var(--azul);}
+.tarjeta h3{font-size:.85rem;color:var(--texto-claro);margin-bottom:8px;}
+.tarjeta .valor{font-size:1.6rem;font-weight:bold;}
+
+.oculto{display:none!important;}
 </style>
 </head>
 <body>
-<!-- PANTALLA DE SELECCIÓN DE ROL -->
+<!-- PARTE 1 FINAL -->
+<!-- PARTE 2 INICIO -->
+<!-- PANTALLA DE SELECCIÓN DE EQUIPO -->
 <div class="pantalla-inicio" id="pantalla-inicio">
     <h1>🦀 El Manglar de los Cangrejos</h1>
     <p>Seleccione su equipo de trabajo para iniciar</p>
@@ -54,15 +96,17 @@ body{background:var(--fondo);color:var(--texto);height:100vh;overflow:hidden;}
         <button class="btn-rol" onclick="seleccionarRol('Admin')">
             <span>💻</span><br>Administrador
         </button>
-        <button class="btn-rol" onclick="seleccionarRol('Salón')">
-            <span>🏪</span><br>Team Salón
+        <button class="btn-rol" onclick="seleccionarRol('Caja')">
+            <span>💰</span><br>Team Caja
         </button>
         <button class="btn-rol" onclick="seleccionarRol('Cocina')">
             <span>🍳</span><br>Team Cocina
         </button>
     </div>
 </div>
-<!-- MODAL PIN DE ADMINISTRADOR -->
+<!-- PARTE 2 FINAL -->
+<!-- PARTE 3 INICIO -->
+<!-- VENTANA DE PIN DE ADMINISTRADOR -->
 <div class="modal-pin" id="modal-pin">
     <h3>🔐 PIN de Administrador</h3>
     <input type="password" id="input-pin" placeholder="Escriba el PIN">
@@ -71,28 +115,130 @@ body{background:var(--fondo);color:var(--texto);height:100vh;overflow:hidden;}
         <button class="btn btn-aceptar" onclick="verificarPin()">Ingresar</button>
     </div>
 </div>
-
-<!-- BARRA SUPERIOR DESPUÉS DE INGRESAR -->
+<!-- PARTE 3 FINAL -->
+<!-- PARTE 4 INICIO -->
+<!-- BARRA SUPERIOR -->
 <div class="barra-superior" id="barra-superior">
-    <h2 id="nombre-usuario">El Manglar de los Cangrejos</h2>
-    <button class="btn-cerrar" onclick="cerrarSesion()">Cerrar Sesión</button>
+    <h2 id="nombre-usuario">🦀 El Manglar de los Cangrejos</h2>
+    <div class="nav-tabs" id="pestanas-navegacion">
+        <button class="nav-tab activo" data-vista="caja" id="tab-caja">Caja</button>
+        <button class="nav-tab" data-vista="cocina" id="tab-cocina">Cocina</button>
+        <button class="nav-tab" data-vista="reportes" id="tab-reportes">Reportes</button>
+    </div>
+    <button class="btn-cerrar" onclick="cerrarSesion()">Salir</button>
 </div>
+<!-- PARTE 4 FINAL -->
+<!-- PARTE 5 INICIO -->
+<!-- CONTENEDOR DE TODAS LAS VISTAS -->
+<div class="contenedor-vistas" id="contenedor-vistas">
 
-<!-- CONTENIDO PRINCIPAL DEL SISTEMA -->
-<div class="contenido-principal" id="contenido-principal">
-    <h3>✅ ¡Bienvenido al Sistema!</h3>
-    <p>Aquí irá el contenido completo de tu sistema POS.</p>
-    <p style="margin-top:10px;color:var(--texto-claro);">Tu código completo del POS va aquí — mesas, menú, cobro, reportes...</p>
+    <!-- ========== VISTA CAJA / VENTAS ========== -->
+    <div class="vista activa" id="vista-caja">
+        <div class="caja-layout">
+            <div class="area-menu">
+                <h3>📋 Menú</h3>
+                <div class="categorias" id="categorias">
+                    <button class="btn-categoria activa" data-cat="todos">Todos</button>
+                    <button class="btn-categoria" data-cat="principales">Principales</button>
+                    <button class="btn-categoria" data-cat="bebidas">Bebidas</button>
+                    <button class="btn-categoria" data-cat="extras">Extras</button>
+                </div>
+                <div class="grid-platos" id="lista-platos">
+                    <!-- Los platos se cargan aquí con JavaScript -->
+                </div>
+            </div>
+            
+            <div class="area-carrito">
+                <div class="carrito-titulo">
+                    <h3>🛒 Pedido</h3>
+                    <button class="btn-vaciar" onclick="vaciarCarrito()">Vaciar</button>
+                </div>
+                
+                <label class="check-llevar">
+                    <input type="checkbox" id="para-llevar"> Para llevar
+                </label>
+                
+                <div id="items-carrito">
+                    <p style="text-align:center;color:var(--texto-claro);padding:20px;">Sin productos</p>
+                </div>
+                
+                <div class="carrito-total">
+                    <div class="fila-total">Subtotal: <span id="subtotal">$0.00</span></div>
+                    <div class="fila-total grande">Total: <span id="total">$0.00</span></div>
+                    <button class="btn-pagar" onclick="confirmarPedido()">✅ Confirmar Pedido</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== VISTA COCINA ========== -->
+    <div class="vista" id="vista-cocina">
+        <h3>🍳 Pedidos en Cocina</h3>
+        <div class="pedidos-cocina" id="lista-pedidos-cocina">
+            <p style="text-align:center;color:var(--texto-claro);grid-column:1/-1;padding:40px;">Sin pedidos pendientes ✅</p>
+        </div>
+        <audio id="sonido-nuevo-pedido" preload="auto">
+            <source src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLI8fQAA" type="audio/wav">
+        
+    </div>
+
+    <!-- ========== VISTA REPORTES ========== -->
+    <div class="vista" id="vista-reportes">
+        <h3>📊 Resumen del Día</h3>
+        <div class="tarjetas-resumen">
+            <div class="tarjeta">
+                <h3>Ventas del Día</h3>
+                <div class="valor" id="ventas-dia">$0.00</div>
+            </div>
+            <div class="tarjeta">
+                <h3>Pedidos Totales</h3>
+                <div class="valor" id="pedidos-totales">0</div>
+            </div>
+            <div class="tarjeta">
+                <h3>En Cocina</h3>
+                <div class="valor" id="pedidos-en-cocina">0</div>
+            </div>
+            <div class="tarjeta">
+                <h3>Completados</h3>
+                <div class="valor" id="pedidos-completados">0</div>
+            </div>
+        </div>
+        <h4 style="margin:30px 0 15px;">Historial de Pedidos</h4>
+        <div id="historial-pedidos">
+            <p style="color:var(--texto-claro);">Aún no hay pedidos registrados hoy.</p>
+        </div>
+    </div>
+
 </div>
+<!-- PARTE 5 FINAL -->
+<!-- PARTE 6A INICIO -->
 <script>
 // ======================================
-// CONFIGURACIÓN BÁSICA
+// 📦 BASE DE DATOS — Productos y Configuración
 // ======================================
-const PIN_ADMIN = '1234'; // Cambia este PIN por el que quieras
+const PIN_ADMIN = '1234'; // Puedes cambiar este PIN
+
+// 📋 CATÁLOGO DE PRODUCTOS — Edita aquí tus platos
+const PRODUCTOS = [
+    {id:1, nombre:'Cangrejo Entero', precio:28.50, categoria:'principales', tiempo:10},
+    {id:2, nombre:'Media Cangrejo', precio:15.00, categoria:'principales', tiempo:8},
+    {id:3, nombre:'Arroz Marinero', precio:18.00, categoria:'principales', tiempo:8},
+    {id:4, nombre:'Ensalada', precio:6.50, categoria:'extras', tiempo:3},
+    {id:5, nombre:'Jugo Natural', precio:3.50, categoria:'bebidas', tiempo:1},
+    {id:6, nombre:'Gaseosa', precio:2.50, categoria:'bebidas', tiempo:1},
+    {id:7, nombre:'Patacones', precio:5.00, categoria:'extras', tiempo:5},
+    {id:8, nombre:'Ceviche', precio:12.00, categoria:'principales', tiempo:6}
+];
+
+// 📊 ESTADO DEL SISTEMA
 let usuarioActual = null;
+let carrito = [];
+let pedidosLocales = JSON.parse(localStorage.getItem('pos_pedidos') || '[]');
+let historial = JSON.parse(localStorage.getItem('pos_historial') || '[]');
+let escuchandoCocina = false;
 
 // ======================================
-// FUNCIONES DE INICIO DE SESIÓN
+// 🔐 INICIO DE SESIÓN
 // ======================================
 function seleccionarRol(rol) {
     if (rol === 'Admin') {
@@ -124,13 +270,28 @@ function entrarAlSistema(rol) {
     // Ocultar pantalla de inicio
     document.getElementById('pantalla-inicio').style.display = 'none';
     
-    // Mostrar barra y contenido
+    // Mostrar interfaz
     document.getElementById('barra-superior').style.display = 'flex';
-    document.getElementById('contenido-principal').style.display = 'block';
+    document.getElementById('contenedor-vistas').style.display = 'block';
     
-    // Actualizar nombre en barra
-    const nombres = { 'Admin': 'Administrador', 'Salón': 'Team Salón', 'Cocina': 'Team Cocina' };
-    document.getElementById('nombre-usuario').textContent = '🦀 ' + nombres[rol];
+    // Nombre en barra
+    const nombres = { 'Admin': 'Administrador', 'Caja': '💰 Team Caja', 'Cocina': '🍳 Team Cocina' };
+    document.getElementById('nombre-usuario').textContent = nombres[rol];
+    
+    // Configurar según rol
+    if (rol === 'Cocina') {
+        // Solo ver pestaña de cocina
+        document.getElementById('tab-caja').style.display = 'none';
+        document.getElementById('tab-reportes').style.display = 'none';
+        cambiarVista('cocina');
+        iniciarEscuchaCocina();
+    } else {
+        document.getElementById('tab-caja').style.display = 'inline-block';
+        document.getElementById('tab-reportes').style.display = 'inline-block';
+        cambiarVista('caja');
+        cargarCatalogo();
+        actualizarReportes();
+    }
 }
 
 function cerrarSesion() {
@@ -138,25 +299,272 @@ function cerrarSesion() {
         usuarioActual = null;
         document.getElementById('pantalla-inicio').style.display = 'flex';
         document.getElementById('barra-superior').style.display = 'none';
-        document.getElementById('contenido-principal').style.display = 'none';
+        document.getElementById('contenedor-vistas').style.display = 'none';
+    }
+}
+<!-- PARTE 6A FINAL -->
+<!-- PARTE 6B INICIO -->
+// ======================================
+// 🧭 NAVEGACIÓN ENTRE PESTAÑAS
+// ======================================
+document.addEventListener('click', function(e) {
+    if (e.target.classList.contains('nav-tab')) {
+        const vistaDestino = e.target.getAttribute('data-vista');
+        cambiarVista(vistaDestino);
+    }
+});
+
+function cambiarVista(nombreVista) {
+    // Quitar activo de todas las pestañas
+    document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('activo'));
+    // Ocultar todas las vistas
+    document.querySelectorAll('.vista').forEach(vista => vista.classList.remove('activa'));
+    
+    // Activar la seleccionada
+    document.getElementById(`tab-${nombreVista}`).classList.add('activo');
+    document.getElementById(`vista-${nombreVista}`).classList.add('activa');
+    
+    // Si entramos a Cocina, actualizar lista
+    if (nombreVista === 'cocina') {
+        renderizarPedidosCocina();
     }
 }
 
 // ======================================
-// AQUÍ PUEDES PEGAR EL RESTO DE TU CÓDIGO
+// 📋 CARGA DE PRODUCTOS Y FILTROS
 // ======================================
-// finalizarPedido, guardarPedido, etc.
+function cargarCatalogo(categoria = 'todos') {
+    const contenedor = document.getElementById('lista-platos');
+    let filtrados = categoria === 'todos' 
+        ? PRODUCTOS 
+        : PRODUCTOS.filter(p => p.categoria === categoria);
+    
+    contenedor.innerHTML = filtrados.map(p => `
+        <div class="tarjeta-plato" onclick="agregarAlCarrito(${p.id})">
+            <h4>${p.nombre}</h4>
+            <div class="precio">$${p.precio.toFixed(2)}</div>
+            <small style="color:var(--texto-claro);">⏱️ ${p.tiempo} min</small>
+        </div>
+    `).join('');
+}
 
-// EJEMPLO: Cuando crees un pedido, llama así:
-// window.enviarACocina(pedido);
+// Filtros de categoría
+document.addEventListener('click', function(e) {
+    if (e.target.classList.contains('btn-categoria')) {
+        document.querySelectorAll('.btn-categoria').forEach(b => b.classList.remove('activa'));
+        e.target.classList.add('activa');
+        cargarCatalogo(e.target.getAttribute('data-cat'));
+    }
+});
 
+// ======================================
+// 🛒 FUNCIONES DEL CARRITO
+// ======================================
+function agregarAlCarrito(idProducto) {
+    const producto = PRODUCTOS.find(p => p.id === idProducto);
+    const existe = carrito.find(item => item.id === idProducto);
+    
+    if (existe) {
+        existe.cantidad++;
+    } else {
+        carrito.push({ ...producto, cantidad: 1 });
+    }
+    actualizarVistaCarrito();
+}
+
+function cambiarCantidad(index, cambio) {
+    carrito[index].cantidad += cambio;
+    if (carrito[index].cantidad <= 0) {
+        carrito.splice(index, 1);
+    }
+    actualizarVistaCarrito();
+}
+
+function vaciarCarrito() {
+    if (carrito.length === 0) return;
+    if (confirm('¿Vaciar todo el pedido?')) {
+        carrito = [];
+        actualizarVistaCarrito();
+    }
+}
+
+function actualizarVistaCarrito() {
+    const contenedor = document.getElementById('items-carrito');
+    const paraLlevar = document.getElementById('para-llevar').checked;
+    
+    if (carrito.length === 0) {
+        contenedor.innerHTML = '<p style="text-align:center;color:var(--texto-claro);padding:20px;">Sin productos</p>';
+        document.getElementById('subtotal').textContent = '$0.00';
+        document.getElementById('total').textContent = '$0.00';
+        return;
+    }
+    
+    contenedor.innerHTML = carrito.map((item, index) => `
+        <div class="item-pedido">
+            <div>
+                <strong>${item.nombre}</strong>
+                ${paraLlevar ? '<span style="font-size:.7rem;color:var(--amarillo);">🏠 Para llevar</span>' : ''}
+                <br>
+                <small>$${item.precio.toFixed(2)} c/u</small>
+            </div>
+            <div class="cantidad-controles">
+                <button class="btn-cant" onclick="cambiarCantidad(${index}, -1)">−</button>
+                <strong>${item.cantidad}</strong>
+                <button class="btn-cant" onclick="cambiarCantidad(${index}, 1)">+</button>
+            </div>
+        </div>
+    `).join('');
+    
+    const subtotal = carrito.reduce((sum, item) => sum + (item.precio * item.cantidad), 0);
+    document.getElementById('subtotal').textContent = `$${subtotal.toFixed(2)}`;
+    document.getElementById('total').textContent = `$${subtotal.toFixed(2)}`;
+}
+
+// Actualizar vista cuando cambia el check "para llevar"
+document.getElementById('para-llevar').addEventListener('change', actualizarVistaCarrito);
+<!-- PARTE 6B FINAL -->
+<!-- PARTE 7 INICIO -->
+// ======================================
+// ✅ CONFIRMAR PEDIDO — Enviar a Cocina
+// ======================================
+function confirmarPedido() {
+    if (carrito.length === 0) {
+        alert('⚠️ El carrito está vacío');
+        return;
+    }
+    
+    const paraLlevar = document.getElementById('para-llevar').checked;
+    const nuevoPedido = {
+        id: Date.now(),
+        hora: new Date().toLocaleTimeString('es-EC', { hour:'2-digit', minute:'2-digit' }),
+        items: carrito.map(i => ({...i})),
+        paraLlevar: paraLlevar,
+        total: carrito.reduce((sum, i) => sum + (i.precio * i.cantidad), 0),
+        estado: 'pendiente',
+        cajero: usuarioActual?.rol || 'Caja'
+    };
+    
+    // Guardar localmente
+    pedidosLocales.unshift(nuevoPedido);
+    localStorage.setItem('pos_pedidos', JSON.stringify(pedidosLocales));
+    
+    // Enviar a Cocina via Firebase
+    if (window.enviarACocina) {
+        window.enviarACocina(nuevoPedido);
+    }
+    
+    // Limpiar carrito
+    carrito = [];
+    document.getElementById('para-llevar').checked = false;
+    actualizarVistaCarrito();
+    
+    alert('✅ Pedido confirmado y enviado a Cocina');
+    actualizarReportes();
+}
+
+// ======================================
+// 🍳 VISTA COCINA — Renderizar y Marcar Listo
+// ======================================
+function renderizarPedidosCocina() {
+    const contenedor = document.getElementById('lista-pedidos-cocina');
+    const pendientes = pedidosLocales.filter(p => p.estado !== 'completado');
+    
+    if (pendientes.length === 0) {
+        contenedor.innerHTML = '<p style="text-align:center;color:var(--texto-claro);grid-column:1/-1;padding:40px;">✅ Sin pedidos pendientes</p>';
+        return;
+    }
+    
+    contenedor.innerHTML = pendientes.map(pedido => `
+        <div class="tarjeta-pedido">
+            <h4>
+                #${String(pedido.id).slice(-4)}
+                <span class="hora-pedido">${pedido.hora} ${pedido.paraLlevar ? '🏠 Llevar' : '🍽️ Mesa'}</span>
+            </h4>
+            <div class="lista-items">
+                ${pedido.items.map(item => `
+                    <div class="item-cocina">
+                        ${item.cantidad}× ${item.nombre}
+                    </div>
+                `).join('')}
+            </div>
+            <strong>Total: $${pedido.total.toFixed(2)}</strong>
+            <button class="btn-listo" onclick="marcarListo(${pedido.id})">✅ ¡Listo!</button>
+        </div>
+    `).join('');
+}
+
+function marcarListo(idPedido) {
+    const pedido = pedidosLocales.find(p => p.id === idPedido);
+    if (pedido) {
+        pedido.estado = 'completado';
+        // Mover a historial
+        historial.unshift({ ...pedido, fechaCompletado: new Date().toLocaleString('es-EC') });
+        localStorage.setItem('pos_historial', JSON.stringify(historial));
+        // Actualizar lista activa
+        pedidosLocales = pedidosLocales.filter(p => p.id !== idPedido);
+        localStorage.setItem('pos_pedidos', JSON.stringify(pedidosLocales));
+        renderizarPedidosCocina();
+        actualizarReportes();
+    }
+}
+
+// ======================================
+// 🔄 ESCUCHAR ACTUALIZACIONES DE FIREBASE
+// ======================================
+function iniciarEscuchaCocina() {
+    if (escuchandoCocina) return;
+    escuchandoCocina = true;
+    
+    // Cargar pedidos guardados al entrar
+    renderizarPedidosCocina();
+    
+    // Comprobar actualizaciones cada 3 segundos
+    setInterval(() => {
+        renderizarPedidosCocina();
+    }, 3000);
+}
+
+// ======================================
+// 📊 REPORTES — Actualizar Resumen del Día
+// ======================================
+function actualizarReportes() {
+    const hoy = new Date().toLocaleDateString('es-EC');
+    const pedidosHoy = historial.filter(p => {
+        const fecha = new Date(p.fechaCompletado).toLocaleDateString('es-EC');
+        return fecha === hoy;
+    });
+    
+    const totalVentas = pedidosHoy.reduce((sum, p) => sum + p.total, 0);
+    document.getElementById('ventas-dia').textContent = `$${totalVentas.toFixed(2)}`;
+    document.getElementById('pedidos-totales').textContent = historial.length;
+    document.getElementById('pedidos-en-cocina').textContent = pedidosLocales.filter(p => p.estado !== 'completado').length;
+    document.getElementById('pedidos-completados').textContent = pedidosHoy.length;
+    
+    // Historial detallado
+    const contenedorHistorial = document.getElementById('historial-pedidos');
+    if (historial.length === 0) {
+        contenedorHistorial.innerHTML = '<p style="color:var(--texto-claro);">Aún no hay pedidos registrados hoy.</p>';
+        return;
+    }
+    
+    contenedorHistorial.innerHTML = historial.slice(0, 10).map(p => `
+        <div style="padding:10px;border-bottom:1px solid var(--borde);">
+            <strong>#${String(p.id).slice(-4)}</strong> — ${p.hora}
+            <span style="float:right;font-weight:bold;">$${p.total.toFixed(2)}</span>
+            <br>
+            <small style="color:var(--texto-claro);">${p.items.map(i=>i.nombre).join(', ')}</small>
+        </div>
+    `).join('');
+}
 </script>
+<!-- PARTE 7 FINAL -->
+<!-- PARTE 8 INICIO -->
 <script type="module">
 // ======================================
-// 🔥 CONEXIÓN FIREBASE — Envío de pedidos a Cocina
+// 🔥 CONEXIÓN FIREBASE — Caja ↔ Cocina en tiempo real
 // ======================================
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+import { getFirestore, collection, addDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyB8GibxbJJh8qZx2KtM90_D7YV59aP9iZY",
@@ -168,17 +576,89 @@ const firebaseConfig = {
   measurementId: "G-MQCS25B6F5"
 };
 
+// Inicializar Firebase
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
-// ✅ Función disponible para todo el sistema
+// ✅ Enviar pedido a Cocina desde Caja
 window.enviarACocina = async function(pedido) {
   try {
     await addDoc(collection(db, "pedidos"), pedido);
-    console.log("✅ Pedido enviado a Cocina");
+    console.log("✅ Pedido enviado a Cocina:", pedido.id);
   } catch (e) {
-    console.error("❌ Error al enviar a Firebase:", e);
-    // Respaldo local si falla internet
-    const pedidos = JSON.parse(localStorage.getItem('pos_pedidos_cocina') || '[]');
-    pedidos.unshift(pedido);
-    localStorage.setItem('pos_pedidos_cocina', JSON.stringify(pedidos));
+    console.error("❌ Error enviando a Firebase:", e);
+    // Si no hay internet, se guarda localmente (ya lo hace la Parte 7)
+  }
+};
+
+// 🔄 Escuchar nuevos pedidos en Cocina
+let escuchaActiva = false;
+
+window.activarEscuchaFirebase = function() {
+  if (escuchaActiva) return;
+  escuchaActiva = true;
+  
+  const q = query(collection(db, "pedidos"), orderBy("hora", "desc"));
+  
+  onSnapshot(q, (snapshot) => {
+    snapshot.docChanges().forEach((change) => {
+      if (change.type === "added") {
+        const nuevoPedido = change.doc.data();
+        console.log("📥 Nuevo pedido recibido:", nuevoPedido);
+        
+        // Reproducir sonido de aviso
+        const audio = document.getElementById('sonido-nuevo-pedido');
+        if (audio) {
+          audio.currentTime = 0;
+          audio.play().catch(() => {});
+        }
+        
+        // Agregar a la lista local si no existe
+        const existe = pedidosLocales.find(p => p.id === nuevoPedido.id);
+        if (!existe) {
+          pedidosLocales.unshift(nuevoPedido);
+          localStorage.setItem('pos_pedidos', JSON.stringify(pedidosLocales));
+          renderizarPedidosCocina();
+        }
+      }
+    });
+  });
+};
+
+// Iniciar escucha automáticamente al cargar
+document.addEventListener('DOMContentLoaded', () => {
+  setTimeout(() => {
+    if (usuarioActual?.rol === 'Cocina') {
+      window.activarEscuchaFirebase();
+    }
+  }, 500);
+});
+</script>
+<!-- PARTE 8 FINAL -->
+<!-- PARTE 9 INICIO -->
+<script>
+// ======================================
+// 🔄 SINCRONIZACIÓN LOCAL Y CARGA INICIAL
+// ======================================
+document.addEventListener('DOMContentLoaded', function() {
+    // Cargar pedidos guardados al iniciar
+    const guardados = localStorage.getItem('pos_pedidos');
+    if (guardados) {
+        pedidosLocales = JSON.parse(guardados);
+    }
+    
+    const guardadosHistorial = localStorage.getItem('pos_historial');
+    if (guardadosHistorial) {
+        historial = JSON.parse(guardadosHistorial);
+    }
+    
+    // Si ya hay sesión activa, actualizar reportes
+    if (usuarioActual) {
+        actualizarReportes();
+    }
+});
+</script>
+
+</body>
+</html>
+<!-- PARTE 9 FINAL -->
