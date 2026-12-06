@@ -88,8 +88,8 @@ body{background:var(--fondo);color:var(--texto);height:100vh;overflow:hidden;ove
 
 /* MODALES */
 .modal-fondo{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:998;align-items:center;justify-content:center;}
-.modal-box{background:white;border-radius:16px;padding:25px;max-width:450px;width:90%;max-height:85vh;overflow-y:auto;}
-.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;}
+.modal-box{background:white;border-radius:14px;padding:16px;max-width:430px;width:92%;max-height:88vh;overflow-y:auto;}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
 .btn-cerrar{background:none;border:none;font-size:1.5rem;cursor:pointer;}
 .mesas-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:15px;}
 .btn-mesa{border:2px solid var(--borde);background:white;padding:15px;border-radius:8px;cursor:pointer;font-weight:bold;}
@@ -125,11 +125,11 @@ body{background:var(--fondo);color:var(--texto);height:100vh;overflow:hidden;ove
 .panel{background:white;border-radius:12px;padding:20px;border:1px solid var(--borde);max-width:640px;}
 
 /* AJUSTES */
-.ajustes-view{padding:20px;}
-.panel-ajustes{background:white;border-radius:12px;padding:25px;max-width:720px;}
-.grupo{margin-bottom:15px;}
-.grupo label{display:block;margin-bottom:5px;font-weight:bold;font-size:.9rem;}
-.grupo input{width:100%;padding:10px;border:1px solid var(--borde);border-radius:8px;font-size:.9rem;}
+.ajustes-view{padding:12px;}
+.panel-ajustes{background:white;border-radius:12px;padding:14px;max-width:720px;}
+.grupo{margin-bottom:9px;}
+.grupo label{display:block;margin-bottom:3px;font-weight:bold;font-size:.84rem;}
+.grupo input,.grupo select{width:100%;padding:8px;border:1px solid var(--borde);border-radius:8px;font-size:.86rem;}
 .grupo select{width:100%;padding:10px;border:1px solid var(--borde);border-radius:8px;font-size:.9rem;background:white;}
 
 /* PANELES DE APOYO */
@@ -149,12 +149,12 @@ body{background:var(--fondo);color:var(--texto);height:100vh;overflow:hidden;ove
 .jornada-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px;border:1px solid var(--borde);border-radius:8px;margin-bottom:8px;background:white;flex-wrap:wrap;}
 
 /* Acordeones de ajustes (cerrados por defecto) */
-details.acordeon{margin:14px 0;border:1px solid var(--borde);border-radius:10px;background:white;}
-details.acordeon summary{cursor:pointer;padding:12px 14px;font-weight:bold;font-size:.95rem;list-style:none;user-select:none;}
+details.acordeon{margin:8px 0;border:1px solid var(--borde);border-radius:10px;background:white;}
+details.acordeon summary{cursor:pointer;padding:9px 12px;font-weight:bold;font-size:.88rem;list-style:none;user-select:none;}
 details.acordeon summary::-webkit-details-marker{display:none;}
 details.acordeon summary::before{content:'▸ ';color:var(--azul);}
 details.acordeon[open] summary::before{content:'▾ ';}
-details.acordeon>.acordeon-cuerpo{padding:0 14px 14px;}
+details.acordeon>.acordeon-cuerpo{padding:0 12px 10px;}
 
 /* Densidad */
 #reportes h2{margin-bottom:10px!important;}
@@ -365,7 +365,7 @@ details.acordeon>.acordeon-cuerpo{padding:0 14px 14px;}
 <!-- LOGIN -->
 <div id="login" class="login">
     <h2>🦀 El Manglar de los Cangrejos</h2>
-    <p>Seleccione su equipo de trabajo para iniciar</p>
+    <p>Inicie sesión</p>
     <div class="grid-roles">
         <button onclick="seleccionarRol('Admin')" class="btn-rol"><span>💻</span>Administrador</button>
         <button onclick="seleccionarRol('Salon')" class="btn-rol"><span>🏪</span>Team Salón</button>
@@ -418,14 +418,10 @@ details.acordeon>.acordeon-cuerpo{padding:0 14px 14px;}
                 </details>
 
                 <details class="acordeon" style="margin-top:12px;">
-                    <summary>🪑 Estado de Mesas (ocupación, tiempo y liberación)</summary>
+                    <summary>🪑 Estado de Mesas</summary>
                     <div class="acordeon-cuerpo"><div id="mesas-estado" class="mesa-status"></div></div>
                 </details>
 
-                <details class="acordeon" style="margin-top:12px;">
-                    <summary>📲 Pedidos QR Pendientes de Cobro (<span id="cont-qr">0</span>)</summary>
-                    <div class="acordeon-cuerpo"><div id="panel-qr-pendientes"></div></div>
-                </details>
             </div>
             <div class="carrito">
                 <div class="carrito-head">
@@ -457,12 +453,8 @@ details.acordeon>.acordeon-cuerpo{padding:0 14px 14px;}
                         <button onclick="abrirMesas('Deuna', this)" class="btn-pago btn-deuna">📲 Deuna!</button>
                     </div>
                     <div id="parcial-resumen" class="parcial-resumen oculto"></div>
-                    <div class="fila-input" style="margin-top:8px;">
-                        <select id="sel-cliente" title="Cliente frecuente (opcional)"><option value="">👤 Cliente ocasional</option></select>
-                    </div>
                     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
                         <button class="btn-mini azul" onclick="abrirModalParcial()">🧩 Pago combinado</button>
-                        <button class="btn-mini azul" onclick="abrirQR()">📲 Pedido QR Mesa</button>
                         <button class="btn-mini gris" onclick="abrirUltimoTicket()">🖨 Último Ticket</button>
                     </div>
                 </div>
@@ -496,7 +488,7 @@ details.acordeon>.acordeon-cuerpo{padding:0 14px 14px;}
             <button onclick="abrirXRead()" class="btn-xread">🧮 Corte Parcial X-Read (Cuadre Sorpresa sin Archivar)</button>
 
             <details class="acordeon">
-                <summary>💰 Arqueo del Día — Brutos, Gastos y Utilidad Real</summary>
+                <summary>💰 Arqueo del Día</summary>
                 <div class="acordeon-cuerpo">
                     <div class="tarjetas-grid">
                         <div class="tarjeta"><h3>Ingresos Brutos (Ventas)</h3><div class="valor" id="r-ventas">$0.00</div></div>
@@ -507,7 +499,7 @@ details.acordeon>.acordeon-cuerpo{padding:0 14px 14px;}
             </details>
 
             <details class="acordeon">
-                <summary>🏦 Conciliación de Medios Electrónicos por Banco / Tarjeta</summary>
+                <summary>🏦 Medios Electrónicos</summary>
                 <div class="acordeon-cuerpo">
                     <div class="tarjetas-grid">
                         <div class="tarjeta"><h3>Banco Pichincha</h3><div class="valor" id="r-b-pichincha">$0.00</div></div>
@@ -520,7 +512,7 @@ details.acordeon>.acordeon-cuerpo{padding:0 14px 14px;}
             </details>
 
             <details class="acordeon">
-                <summary>💸 Registro de Egresos de Caja</summary>
+                <summary>💸 Egresos</summary>
                 <div class="acordeon-cuerpo">
                     <div class="panel">
                         <div class="grupo">
@@ -538,29 +530,29 @@ details.acordeon>.acordeon-cuerpo{padding:0 14px 14px;}
             </details>
 
             <details class="acordeon">
-                <summary>🧧 Apertura y Cierre Formal de Caja (fondo, cobro, egresos y cuadre)</summary>
+                <summary>🧧 Caja: Apertura y Cierre</summary>
                 <div class="acordeon-cuerpo"><div id="panel-caja"></div></div>
             </details>
 
             <details class="acordeon">
-                <summary>📈 Ventas por Hora — picos de mayor movimiento</summary>
+                <summary>📈 Ventas por Hora</summary>
                 <div class="acordeon-cuerpo"><div id="panel-horas"></div></div>
             </details>
 
             <details class="acordeon">
-                <summary>📅 Comparativo — hoy / ayer / semana actual / anterior / mes / año</summary>
+                <summary>📅 Comparativo</summary>
                 <div class="acordeon-cuerpo"><div id="panel-comparativo"></div></div>
             </details>
 
             <details class="acordeon">
-                <summary>🏆 Platos más vendidos — ranking con cantidad e ingresos</summary>
+                <summary>🏆 Platos Más Vendidos</summary>
                 <div class="acordeon-cuerpo">
                     <table class="tabla-mini"><thead><tr><th>#</th><th>Plato</th><th>Cantidad</th><th>Ingresos</th></tr></thead><tbody id="rank-platos"></tbody></table>
                 </div>
             </details>
 
             <details class="acordeon">
-                <summary>📈 Métricas de la Operación (Platos a la Carta — Almuerzos excluidos)</summary>
+                <summary>📈 Tiempos de Comanda</summary>
                 <div class="acordeon-cuerpo">
                     <div class="tarjetas-grid">
                         <div class="tarjeta" style="cursor:pointer;" title="Ver desglose" onclick="verDetalleTiempo('lento')"><h3>Comanda Más Tardada</h3><div class="valor" id="r-lento">—</div><small id="r-lento-det" class="tarjeta-det">Toque para ver la comanda</small></div>
@@ -571,7 +563,7 @@ details.acordeon>.acordeon-cuerpo{padding:0 14px 14px;}
             </details>
 
             <details class="acordeon">
-                <summary>📈 Dashboard — Ventas por Categoría y Método de Pago</summary>
+                <summary>📈 Ventas: Categoría y Pago</summary>
                 <div class="acordeon-cuerpo">
                     <h3 style="font-size:.85rem;margin:8px 0;">Ventas por categoría (hoy)</h3>
                     <div id="dash-categorias"></div>
@@ -581,19 +573,18 @@ details.acordeon>.acordeon-cuerpo{padding:0 14px 14px;}
             </details>
 
             <details class="acordeon">
-                <summary>👨‍🍳 Productividad por Personal (cobros y despachos)</summary>
+                <summary>👨‍🍳 Productividad</summary>
                 <div class="acordeon-cuerpo"><div id="prod-personal"></div></div>
             </details>
 
             <details class="acordeon">
-                <summary>🗺️ Mapa de Calor del Salón — Facturación y Ocupación</summary>
+                <summary>🗺️ Mapa del Salón</summary>
                 <div class="acordeon-cuerpo">
                     <select id="filtro-calor" class="filtro-periodo" onchange="actualizarReportes()">
                         <option value="hoy">Hoy (Diario)</option>
                         <option value="semana">Semana actual</option>
                         <option value="mes">Mes actual</option>
                     </select>
-                    <p class="calor-leyenda">El color más intenso indica mayor facturación; el número pequeño son las cuentas atendidas en la mesa.</p>
                     <div class="calor-grid" id="calor-mesas"></div>
                     <table class="tabla-rank">
                         <thead><tr><th style="width:10%;">#</th><th style="width:45%;">Mesa / Zona</th><th style="width:25%;">Cuentas</th><th style="width:20%;">Facturado</th></tr></thead>
@@ -603,7 +594,7 @@ details.acordeon>.acordeon-cuerpo{padding:0 14px 14px;}
             </details>
 
             <details class="acordeon">
-                <summary>🗂️ Historial de Jornadas Archivadas</summary>
+                <summary>🗂️ Jornadas Archivadas</summary>
                 <div class="acordeon-cuerpo">
                     <select id="filtro-jornadas" class="filtro-periodo" onchange="renderHistorialJornadas()">
                         <option value="diario">Hoy (Diario)</option>
@@ -619,7 +610,7 @@ details.acordeon>.acordeon-cuerpo{padding:0 14px 14px;}
             </details>
 
             <details class="acordeon">
-                <summary>📋 Historial Diario de Ventas (buscar, reimprimir y exportar)</summary>
+                <summary>📋 Historial de Ventas</summary>
                 <div class="acordeon-cuerpo">
                     <input id="hist-buscar" class="filtro-periodo" style="width:100%;margin-bottom:10px;padding:9px;" placeholder="🔎 Buscar por #, GID, plato, mesa o cajero…" oninput="renderHistorial()">
                     <div id="historial"></div>
@@ -634,8 +625,17 @@ details.acordeon>.acordeon-cuerpo{padding:0 14px 14px;}
             <h2 style="margin-bottom:20px;">⚙ Configuración del Administrador</h2>
             <div class="panel-ajustes">
 
+                <details class="acordeon" open>
+                    <summary>🖨 Impresión de tickets</summary>
+                    <div class="acordeon-cuerpo">
+                        <button id="btn-auto-print" class="btn btn-verde" style="width:100%;" onclick="toggleAutoPrint()">🖨 Automática: ON</button>
+                        <div class="grupo" style="margin-top:8px;"><label>Copias por ticket (1–3):</label><input type="number" id="imp-copias" min="1" max="3" step="1" value="1"></div>
+                        <button class="btn btn-azul" style="width:100%;" onclick="guardarCopiasImpresion()">💾 Guardar</button>
+                    </div>
+                </details>
+
                 <details class="acordeon">
-                    <summary>📋 Mantenimiento de Menú (precio, nombre y disponibilidad en tiempo real)</summary>
+                    <summary>📋 Menú</summary>
                     <div class="acordeon-cuerpo">
                         <div style="border:1px dashed var(--borde);border-radius:10px;padding:10px;margin-bottom:12px;">
                             <strong>➕ Agregar plato al menú</strong>
@@ -651,7 +651,7 @@ details.acordeon>.acordeon-cuerpo{padding:0 14px 14px;}
                 </details>
 
                 <details class="acordeon">
-                    <summary>📦 Registro de Pedidos e Inventario Continuo (ingresos del proveedor)</summary>
+                    <summary>📦 Inventario de Platos</summary>
                     <div class="acordeon-cuerpo">
                         <div class="grupo">
                             <label>Producto recibido del proveedor:</label>
@@ -662,13 +662,12 @@ details.acordeon>.acordeon-cuerpo{padding:0 14px 14px;}
                             <input type="number" id="inv-qty" min="1" step="1" placeholder="Ej: 24">
                         </div>
                         <button onclick="recibirInventario()" class="btn btn-azul" style="width:100%;">➕ Sumar al Stock Remanente</button>
-                        <div id="inv-list" style="margin-top:14px;"></div>
-                        <small style="font-size:.75rem;color:var(--texto-claro);display:block;margin-top:6px;line-height:1.55;">Cada venta facturada en el salón descuenta automáticamente las unidades de este inventario.</small>
+                        <div id="inv-list" style="margin-top:10px;"></div>
                     </div>
                 </details>
 
                 <details class="acordeon">
-                    <summary>👤 Registro de Personal e Iniciales Operativas (R · L · F · N · A)</summary>
+                    <summary>👤 Personal</summary>
                     <div class="acordeon-cuerpo">
                         <div class="grupo">
                             <label>Nombre del trabajador:</label>
@@ -697,7 +696,7 @@ details.acordeon>.acordeon-cuerpo{padding:0 14px 14px;}
                 </details>
 
                 <details class="acordeon">
-                    <summary>🍳 Configuración del Módulo de Cocina (Semáforo KDS y Producción en Lote)</summary>
+                    <summary>🍳 Cocina</summary>
                     <div class="acordeon-cuerpo">
                         <div class="grupo">
                             <label>Tiempo límite amarillo (min):</label>
@@ -715,7 +714,7 @@ details.acordeon>.acordeon-cuerpo{padding:0 14px 14px;}
                 </details>
 
                 <details class="acordeon">
-                    <summary>💲 Parámetros de Facturación y Empaque (Recargo Para Llevar)</summary>
+                    <summary>💲 Empaque</summary>
                     <div class="acordeon-cuerpo">
                         <div class="grupo">
                             <label>Valor del recargo por componente Para Llevar ($):</label>
@@ -730,7 +729,7 @@ details.acordeon>.acordeon-cuerpo{padding:0 14px 14px;}
                 </details>
 
                 <details class="acordeon">
-                    <summary>🕒 Precios por Horario — almuerzo, noche y feriados</summary>
+                    <summary>🕒 Precios por Horario</summary>
                     <div class="acordeon-cuerpo">
                         <div class="grupo"><label>Precio del almuerzo en horario diurno ($):</label><input type="number" id="hp-dia" step="0.01" placeholder="Precio fijo del almuerzo al mediodía"></div>
                         <div class="grupo"><label>Precio del almuerzo en horario nocturno ($):</label><input type="number" id="hp-noche" step="0.01" placeholder="Precio del almuerzo en la noche"></div>
@@ -742,7 +741,7 @@ details.acordeon>.acordeon-cuerpo{padding:0 14px 14px;}
                 </details>
 
                 <details class="acordeon">
-                    <summary>🧂 Insumos del Inventario y Recetas de Cada Plato (descuento automático)</summary>
+                    <summary>🧂 Insumos y Recetas</summary>
                     <div class="acordeon-cuerpo">
                         <div style="border:1px dashed var(--borde);border-radius:10px;padding:10px;margin-bottom:12px;">
                             <strong>➕ Agregar insumo al registro</strong>
@@ -765,7 +764,7 @@ details.acordeon>.acordeon-cuerpo{padding:0 14px 14px;}
                 </details>
 
                 <details class="acordeon">
-                    <summary>🛒 Proveedores, Compras y Crédito con Abonos Parciales</summary>
+                    <summary>🛒 Proveedores y Crédito</summary>
                     <div class="acordeon-cuerpo">
                         <div style="border:1px dashed var(--borde);border-radius:10px;padding:10px;margin-bottom:12px;">
                             <div class="grupo"><label>Nombre del proveedor:</label><input type="text" id="prov-nombre" placeholder="Ej: Mariscos del Malecón"></div>
@@ -777,7 +776,7 @@ details.acordeon>.acordeon-cuerpo{padding:0 14px 14px;}
                 </details>
 
                 <details class="acordeon">
-                    <summary>⭐ Clientes Frecuentes, Historial de Visitas y Recompensas</summary>
+                    <summary>⭐ Clientes</summary>
                     <div class="acordeon-cuerpo">
                         <div style="border:1px dashed var(--borde);border-radius:10px;padding:10px;margin-bottom:12px;">
                             <div class="grupo"><label>Nombre del cliente:</label><input type="text" id="cli-nombre" placeholder="Ej: Señor Peña (almuerzo diario)"></div>
@@ -804,7 +803,6 @@ details.acordeon>.acordeon-cuerpo{padding:0 14px 14px;}
             <button onclick="cerrarMesas()" class="btn-cerrar">&times;</button>
         </div>
         <div class="mesas-grid" id="grid-mesas"></div>
-        <small style="display:block;font-size:.74rem;color:var(--texto-claro);margin:8px 2px;line-height:1.5;">Toque varias mesas para unificarlas y presione “Confirmar Juntas”. Para cuentas separadas use las pestañas Cuenta A, B o C del carrito.</small>
     </div>
 </div>
 
@@ -829,7 +827,7 @@ details.acordeon>.acordeon-cuerpo{padding:0 14px 14px;}
         <div class="modal-head">
             <h3>👤 Firma del Cajero / Mesero</h3>
         </div>
-        <p class="inicial-ayuda">Toque la letra inicial de su nombre para firmar la sesión de Caja. Cada venta guardará esta inicial para auditoría.</p>
+        <p class="inicial-ayuda">Elija su inicial.</p>
         <div class="inicial-grid" id="firma-letras"></div>
         <div id="firma-fila-libre" style="display:flex;gap:8px;margin-top:12px;">
             <input id="ini-libre-firma" maxlength="2" placeholder="Otra inicial libre (solo Administrador)" style="flex:1;padding:9px;border:1px solid var(--borde);border-radius:8px;">
@@ -845,7 +843,7 @@ details.acordeon>.acordeon-cuerpo{padding:0 14px 14px;}
             <h3 id="inicial-titulo">Despachar plato</h3>
             <button onclick="cerrarIniciales()" class="btn-cerrar">&times;</button>
         </div>
-        <p class="inicial-ayuda" id="inicial-desc">Toque su inicial para marcar el plato como despachado. La ventana se cierra sola.</p>
+        <p class="inicial-ayuda" id="inicial-desc">Despachar plato.</p>
         <div class="inicial-grid" id="inicial-letras"></div>
         <div id="desp-fila-libre" style="display:flex;gap:8px;margin-top:12px;">
             <input id="ini-libre-desp" maxlength="2" placeholder="Otra inicial (solo Administrador)" style="flex:1;padding:9px;border:1px solid var(--borde);border-radius:8px;">
@@ -862,8 +860,7 @@ details.acordeon>.acordeon-cuerpo{padding:0 14px 14px;}
             <h3 id="lote-titulo">Producción en Lote</h3>
             <button onclick="cerrarLote()" class="btn-cerrar">&times;</button>
         </div>
-        <p class="inicial-ayuda">Seleccione las comandas que va a despachar físicamente y luego toque su inicial. Los pedidos nuevos quedan intactos.</p>
-        <div style="margin:10px 0;">
+        <div style="margin:6px 0;">
             <label class="toggle"><input type="checkbox" id="lote-select-all" onchange="toggleSeleccionLote(this.checked)"> Seleccionar Todo</label>
         </div>
         <div id="lote-lista"></div>
@@ -953,22 +950,6 @@ details.acordeon>.acordeon-cuerpo{padding:0 14px 14px;}
         </div>
     </div>
 </div>
-
-<!-- MODAL PEDIDO POR QR DE MESA -->
-<div id="modal-qr" class="modal-fondo">
-    <div class="modal-box">
-        <div class="modal-head">
-            <h3>📲 Pedido por QR de Mesa</h3>
-            <button onclick="cerrarQR()" class="btn-cerrar">&times;</button>
-        </div>
-        <small style="font-size:.76rem;color:var(--texto-claro);display:block;margin-bottom:8px;">Simulador del cliente: elige platos y mesa; llega como PEDIDO PENDIENTE en Caja. Al cobrarse se envía a Cocina como comanda.</small>
-        <div class="grupo"><label>Mesa del cliente:</label><select id="qr-mesa"></select></div>
-        <div class="qr-mini-grid" id="qr-items"></div>
-        <div class="parcial-resumen">Total del cliente: <strong id="qr-total">$0.00</strong></div>
-        <button class="btn btn-azul" style="width:100%;" onclick="enviarPedidoQR()">📨 Enviar como Pedido Pendiente</button>
-    </div>
-</div>
-
 
 <!-- MODAL DETALLE TIEMPOS (TARDADA / RÁPIDA) -->
 <div id="modal-tiempo" class="modal-fondo">
@@ -1205,10 +1186,9 @@ let proveedores = [];        // #19 {id,nombre,deuda,compras:[],abonos:[{monto,f
 let clientes = [];           // #20 {id,nombre,visitas,total,puntos,compras:[]}
 let caja = null;             // #21 apertura/cierre formal
 let pagosParciales = [];     // #2 pagos combinados del bill actual
-let pedidosQR = [];          // #15 pedidos pendientes del cliente por QR
 let horarioPrecios = {almuerzoDia:null, almuerzoNoche:null, nocheRecargo:0, feriadoRecargo:0, feriados:[]};
 let ticketEnCurso = null;    // último pedido para reimprimir
-let pendingQRseleccion = null;
+let ajustesImpresion = {auto: true, copias: 1};
 
 function exenta(categoria) { return exentasEmpaque.includes(categoria); }
 
@@ -1234,7 +1214,8 @@ function guardarEstado() {
         proveedores: proveedores,
         clientes: clientes,
         caja: caja,
-        horario: horarioPrecios
+        horario: horarioPrecios,
+        impresion: ajustesImpresion
     };
     try { localStorage.setItem(LS_ESTADO, JSON.stringify(datos)); } catch(e) {}
     subirFirebase();
@@ -1281,6 +1262,7 @@ function cargarEstado() {
             clientes = Array.isArray(d.clientes) ? d.clientes : [];
             caja = d.caja || null;
             if (d.horario) horarioPrecios = Object.assign(horarioPrecios, d.horario);
+            if (d.impresion) ajustesImpresion = Object.assign(ajustesImpresion, d.impresion);
         }
     } catch(e) {}
     try { historialJornadas = JSON.parse(localStorage.getItem(LS_JORNADAS)) || []; } catch(e) {}
@@ -1325,7 +1307,7 @@ function snapshotEstado() {
         gid: idGlobal, num: numDiario,
         ajustes: {amarillo: tiempoLimiteAmarillo, rojo: tiempoLimiteRojo, lote: loteHabilitado, empq: valorEmpaque, exentas: exentasEmpaque},
         insumos: insumos, recetas: recetas, proveedores: proveedores, clientes: clientes,
-        caja: caja, horario: horarioPrecios, ts: Date.now()
+        caja: caja, horario: horarioPrecios, impresion: ajustesImpresion, ts: Date.now()
     };
 }
 function subirFirebase() {
@@ -1370,6 +1352,8 @@ function aplicarRemoto(d) {
         if (Array.isArray(d.clientes)) clientes = d.clientes;
         if (d.caja) caja = d.caja;
         if (d.horario) horarioPrecios = Object.assign(horarioPrecios, d.horario);
+        if (d.impresion) ajustesImpresion = Object.assign(ajustesImpresion, d.impresion);
+        renderAjustesImpresion();
         renderInventario(); renderInsumos(); renderRecetasAdmin(); renderProveedores(); renderClientes(); renderCajaPanel();
         actualizarReportes(); actualizarCarrito();
     } finally { setTimeout(() => { fbSyncing = false; }, 400); }
@@ -1391,10 +1375,9 @@ window.onload = function() {
     renderRecetasAdmin();
     renderProveedores();
     renderClientes();
-    poblarSelectCliente();
     renderCajaPanel();
-    renderPedidosQR();
     cargarHorarioUI();
+    renderAjustesImpresion();
     cargarCategoria(categoriaActiva);
     generarMesas();
     actualizarReportes();
@@ -1807,8 +1790,6 @@ function finalizarPedido(mesa, banco, pagoExtra) {
         const empaque = lista.reduce((s, it) => s + costoEmpaqueItem(it), 0);
         const total = subtotal + empaque;
         const tiempoMax = Math.max(...lista.map(it => it.tiempo || 10));
-        const clienteSel = document.getElementById('sel-cliente');
-        const clienteId = clienteSel ? clienteSel.value : '';
         const esDeuna = ['Deuna', 'Deuna!'].includes(banco) || ['Deuna', 'Deuna!'].includes(formaPagoActual);
         let pagos;
         if (pagoExtra && Array.isArray(pagoExtra.pagos) && pagoExtra.pagos.length) pagos = pagoExtra.pagos;
@@ -1831,7 +1812,7 @@ function finalizarPedido(mesa, banco, pagoExtra) {
             horaInicio: new Date(), horaFin: null, estado: 'completada',
             cajero: usuarioActual ? usuarioActual.inicial : '—',
             cajeroNombre: usuarioActual ? usuarioActual.nombre : '—',
-            clienteId: clienteId || null, despachos: {}
+            despachos: {}
         };
         lista.forEach(it => {
             if (it.esEmpaque) return;
@@ -1848,7 +1829,6 @@ function finalizarPedido(mesa, banco, pagoExtra) {
         }
         pedidosCocina.push(pedido);
         historialVentas.push(pedido);
-        registrarVisitaCliente(clienteId, total);
         registrarMovimientoCaja('venta', total, 'Venta #' + pedido.num + ' · ' + pagos.map(p => p.forma).join(' + '));
         ticketEnCurso = pedido;
         lista.length = 0;
@@ -1861,7 +1841,6 @@ function finalizarPedido(mesa, banco, pagoExtra) {
             document.getElementById('todo-llevar').checked = false;
         }
         mesaSeleccionada = null; mesasElegidas = [];
-        if (clienteSel) clienteSel.value = '';
         pagosParciales = [];
         actualizarParcialUI();
         actualizarCarrito();
@@ -1869,6 +1848,7 @@ function finalizarPedido(mesa, banco, pagoExtra) {
         actualizarReportes();
         guardarEstado();
         abrirTicket(pedido, 'ticket');
+        if (ajustesImpresion.auto) imprimirTicketAutomatico(pedido);
     } finally {
         pagoEnCurso = false;
         habilitarBotonesPago(true);
@@ -2006,9 +1986,7 @@ function abrirIniciales(pedidoId, itemId) {
     const key = pedidoId + '-' + itemId;
     const hecho = tachados.has(key);
     document.getElementById('inicial-titulo').textContent = hecho ? '🍽 Plato ya despachado' : '🍽 Marcar Plato Despachado';
-    document.getElementById('inicial-desc').textContent = hecho
-        ? 'Puede volver a confirmar con su inicial o quitar la marca manualmente.'
-        : 'Toque su inicial de despacho; la ventana se cierra de inmediato, sin doble confirmación.';
+    document.getElementById('inicial-desc').textContent = hecho ? 'Ya despachado.' : 'Elija la inicial de despacho.';
     document.getElementById('inicial-desmarcar').style.display = hecho ? 'block' : 'none';
     document.getElementById('inicial-letras').innerHTML = ['R','L','F','N','A'].map(l =>
         `<button class="btn-inicial" onclick="confirmarInicial('${l}')">${l}</button>`).join('');
@@ -2173,6 +2151,27 @@ function reimprimirTicket(gid) {
     if (p) abrirTicket(p, 'ticket');
 }
 function imprimirComandaActual() { if (ticketEnCurso) abrirTicket(ticketEnCurso, 'comanda'); }
+function renderAjustesImpresion() {
+    const b = document.getElementById('btn-auto-print');
+    if (b) { b.textContent = ajustesImpresion.auto ? '🖨 Automática: ON' : '🖨 Automática: OFF'; b.className = ajustesImpresion.auto ? 'btn btn-verde' : 'btn btn-gris'; }
+    const c = document.getElementById('imp-copias');
+    if (c) c.value = ajustesImpresion.copias;
+}
+function toggleAutoPrint() { ajustesImpresion.auto = !ajustesImpresion.auto; guardarEstado(); renderAjustesImpresion(); }
+function guardarCopiasImpresion() {
+    const v = parseInt(document.getElementById('imp-copias').value, 10);
+    ajustesImpresion.copias = Math.max(1, Math.min(3, isNaN(v) ? 1 : v));
+    guardarEstado(); renderAjustesImpresion();
+}
+function imprimirTicketAutomatico(p) {
+    const copias = Math.max(1, Math.min(3, parseInt(ajustesImpresion.copias, 10) || 1));
+    abrirTicket(p, 'ticket');
+    const cont = document.getElementById('ticket-print');
+    let html = '';
+    for (let k = 0; k < copias; k++) html += ticketHTML(p, 'ticket') + (k < copias - 1 ? '\n\n<div style="page-break-after:always;"></div>\n\n' : '');
+    cont.innerHTML = html;
+    setTimeout(() => { try { window.print(); } catch (e) {} }, 180);
+}
 function ticketHTML(p, modo) {
     const fecha = new Date(p.horaInicio).toLocaleString();
     const cajero = p.cajeroNombre || p.cajero || '—';
@@ -2199,84 +2198,6 @@ TOTAL:    $${p.total.toFixed(2)}
 ${pagosTxt}
 ==========================
 Firma del cajero: ________________`;
-}
-
-// ================= PEDIDO POR QR DE MESA (pendiente de cobro) =================
-let pedidoQR = [];
-function abrirQR() {
-    const selMesa = document.getElementById('qr-mesa');
-    if (selMesa && selMesa.options.length < 15) {
-        selMesa.innerHTML = [...Array(14)].map((_, i) => `<option>Mesa ${i + 1}</option>`).join('') + '<option>Para Llevar / Mostrador</option>';
-    }
-    document.getElementById('modal-qr').style.display = 'flex';
-    renderQRItems();
-}
-function cerrarQR() { document.getElementById('modal-qr').style.display = 'none'; }
-function renderQRItems() {
-    const cont = document.getElementById('qr-items');
-    const lista = menuItems.filter(p => !p.eliminado && !p.soloInventario && p.activo);
-    cont.innerHTML = lista.map(p => {
-        const it = pedidoQR.find(q => q.id === p.id);
-        const cant = it ? it.cantidad : 0;
-        return `<div class="qr-item"><div>${getIconoCategoria(p.categoria)} <strong>${nombreCorto(p.nombre)}</strong><br><small>$${precioVenta(p).toFixed(2)}</small></div>
-        <div class="q-controles"><button class="btn-cant" onclick="qrCambio(${p.id},-1)">−</button><span>${cant}</span><button class="btn-cant" onclick="qrCambio(${p.id},1)">+</button></div></div>`;
-    }).join('');
-    const total = pedidoQR.reduce((s, q) => s + precioVenta(q) * q.cantidad, 0);
-    document.getElementById('qr-total').textContent = '$' + total.toFixed(2);
-}
-function qrCambio(id, d) {
-    const it = pedidoQR.find(q => q.id === id);
-    if (d > 0) {
-        if (it) it.cantidad++;
-        else { const p = menuItems.find(x => x.id === id); pedidoQR.push({...p, cantidad: 1}); }
-    } else if (it) {
-        it.cantidad--;
-        if (it.cantidad <= 0) pedidoQR = pedidoQR.filter(q => q.id !== id);
-    }
-    renderQRItems();
-}
-function enviarPedidoQR() {
-    if (!pedidoQR.length) { alert('El cliente aún no eligió platos.'); return; }
-    const mesa = document.getElementById('qr-mesa').value || 'Mesa Pendiente';
-    const items = pedidoQR.map(q => ({...q, precio: precioVenta(q)}));
-    const total = items.reduce((s, i) => s + i.precio * i.cantidad, 0);
-    pedidosQR.push({
-        num: numDiario++, gid: idGlobal++, mesa: mesa, items: items, itemsCocina: items,
-        subtotal: total, empaque: 0, total: total, formaPago: 'Pendiente', pagos: [],
-        horaInicio: new Date(), horaFin: null, estado: 'pendiente-qr', cajero: 'QR', origen: 'qr'
-    });
-    pedidoQR = [];
-    cerrarQR();
-    renderQRItems();
-    renderPedidosQR();
-    alert('📲 Pedido QR enviado como PEDIDO PENDIENTE en Caja.\nCuando el cliente se acerque, cóbrelo y se enviará a Cocina.');
-}
-function renderPedidosQR() {
-    const cont = document.getElementById('panel-qr-pendientes');
-    if (!cont) return;
-    document.getElementById('cont-qr').textContent = pedidosQR.length;
-    if (!pedidosQR.length) { cont.innerHTML = '<small style="color:var(--texto-claro);">Sin pedidos QR pendientes de cobro.</small>'; return; }
-    cont.innerHTML = pedidosQR.map((p, i) => {
-        const detalle = p.items.map(it => it.cantidad + '× ' + nombreCorto(it.nombre)).join(', ');
-        return `<div class="parcial-resumen"><strong>#${p.num} · ${p.mesa}</strong><br><small>${detalle}</small><br>
-        <strong>$${p.total.toFixed(2)}</strong>
-        <button class="btn-mini azul" style="margin-left:8px;" onclick="cobrarPedidoQR(${i})">💵 Cobrar y enviar a Cocina</button></div>`;
-    }).join('');
-}
-function cobrarPedidoQR(i) {
-    const p = pedidosQR[i];
-    if (!p) return;
-    p.items.forEach(it => {
-        const exist = carritoActivo().find(x => x.id === it.id);
-        if (exist) exist.cantidad += it.cantidad;
-        else carritoActivo().push({...it});
-    });
-    pedidosQR.splice(i, 1);
-    renderPedidosQR();
-    formaPagoActual = 'Efectivo';
-    actualizarCarrito();
-    actualizarTotales();
-    abrirCobro(p.mesa);
 }
 
 // ================= INSUMOS Y RECETAS (descuento por plato) =================
@@ -2453,46 +2374,28 @@ function renderProveedores() {
     }).join('');
 }
 
-// ================= CLIENTES FRECUENTES Y RECOMPENSAS =================
+// ================= CLIENTES FRECUENTES (registro manual) =================
 function agregarCliente() {
     const nombre = document.getElementById('cli-nombre').value.trim();
     if (!nombre) { alert('Indique el nombre del cliente.'); return; }
-    clientes.push({id: Date.now(), nombre: nombre, visitas: 0, total: 0, puntos: 0, compras: []});
+    clientes.push({id: Date.now(), nombre: nombre, visitas: 0, total: 0, puntos: 0});
     document.getElementById('cli-nombre').value = '';
-    renderClientes(); poblarSelectCliente(); guardarEstado();
-}
-function registrarVisitaCliente(clienteId, total, items) {
-    if (!clienteId) return;
-    const c = clientes.find(x => String(x.id) === String(clienteId));
-    if (!c) return;
-    c.visitas++;
-    c.total += total;
-    c.puntos += Math.floor(total / 10);
-    const esAlmuerzo = (items || []).some(i => i.categoria === 'almuerzos');
-    c.compras.push({fecha: new Date().toISOString().slice(0, 10), monto: total, tipo: esAlmuerzo ? 'Almuerzo' : 'A la carta'});
+    renderClientes(); guardarEstado();
 }
 function renderClientes() {
     const cont = document.getElementById('lista-clientes');
     if (!cont) return;
     if (!clientes.length) {
-        cont.innerHTML = '<p style="color:var(--texto-claro);font-size:.85rem;">Sin clientes frecuentes registrados. Premie a quienes más visitan el local.</p>';
+        cont.innerHTML = '<p style="color:var(--texto-claro);font-size:.85rem;">Sin clientes registrados.</p>';
         return;
     }
-    cont.innerHTML = clientes.slice().sort((a, b) => b.visitas - a.visitas).map(c => {
-        const alm = c.compras.filter(k => k.tipo === 'Almuerzo').length;
-        const carta = c.compras.filter(k => k.tipo === 'A la carta').length;
-        return `<div class="parcial-resumen"><strong>${c.nombre}</strong> ⭐ ${c.puntos} puntos<br>
-        Visitas: ${c.visitas} · Consumo: $${c.total.toFixed(2)}<br>
-        <small style="color:var(--texto-claro);">Almuerzos: ${alm} · Platos a la carta: ${carta} · Últimas: ${c.compras.slice(-3).map(k => k.fecha + ' ' + k.tipo + ' $' + k.monto.toFixed(2)).join(' · ') || '—'}</small></div>`;
-    }).join('');
+    cont.innerHTML = clientes.map(c =>
+        `<div class="parcial-resumen"><strong>${c.nombre}</strong> ⭐ ${c.puntos} pts · Visitas ${c.visitas} · Consumo $${c.total.toFixed(2)}</div>`
+    ).join('');
 }
-function poblarSelectCliente() {
-    const sel = document.getElementById('sel-cliente');
-    if (!sel) return;
-    const cur = sel.value;
-    sel.innerHTML = '<option value="">👤 Cliente ocasional</option>' + clientes.map(c =>
-        `<option value="${c.id}">${c.nombre} (⭐${c.puntos})</option>`).join('');
-    sel.value = cur;
+function eliminarCliente(id) {
+    clientes = clientes.filter(x => x.id !== id);
+    renderClientes(); guardarEstado();
 }
 
 // ================= APERTURA Y CIERRE FORMAL DE CAJA =================
@@ -2742,8 +2645,6 @@ function actualizarReportes() {
     renderComparativo();
     rankPlatos();
     renderCajaPanel();
-    renderPedidosQR();
-    poblarSelectCliente();
 }
 
 function datosPeriodo(periodo) {
@@ -3031,7 +2932,7 @@ function abrirXRead() {
     validas.slice().reverse().forEach(v => {
         html += `<div style="font-size:.82rem;padding:6px 0;border-bottom:1px dashed var(--borde);">#${v.num} · GID ${v.gid} · 👤${v.cajero || '—'} · ${typeof v.mesa === 'number' ? 'Mesa ' + v.mesa : v.mesa} · ${new Date(v.horaInicio).toLocaleTimeString()} · $${v.total.toFixed(2)} · ${v.formaPago}${v.banco ? ' · ' + v.banco : ''}</div>`;
     });
-    html += '</div><p class="inicial-ayuda" style="margin-top:10px;">Este corte no archiva ni borra nada: el día comercial continúa abierto.</p>';
+    html += '</div>';
     document.getElementById('xread-contenido').innerHTML = html;
     document.getElementById('modal-xread').style.display = 'flex';
 }
