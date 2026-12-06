@@ -1472,6 +1472,7 @@ function finalizarPedido(mesa, banco, pagoExtra) {
             cajero: usuarioActual ? usuarioActual.inicial : '—',
             despachos: {}
         };
+enviarACocina(pedido);
         lista.forEach(it => {
             if (it.esEmpaque) return;
             if (typeof it.id !== 'number') return;
@@ -2328,7 +2329,6 @@ function guardarEmpaque() {
     actualizarCarrito();
     alert('✅ Parámetros de empaque guardados.\nRecargo $' + valorEmpaque.toFixed(2) + ' por plato para llevar · Exentas: ' + (exentasEmpaque.join(', ') || 'ninguna'));
 }
-</script>
 // ======================================
 // 🔥 CONEXIÓN FIREBASE — Envío de pedidos a Cocina en tiempo real
 // ======================================
@@ -2361,5 +2361,8 @@ async function enviarACocina(pedido) {
     localStorage.setItem('pos_pedidos_cocina', JSON.stringify(pedidos));
   }
 }
+
+</script>
+
 </body>
 </html>
