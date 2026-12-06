@@ -1197,6 +1197,7 @@ function guardarEstado() {
     const datos = {
         ventas: historialVentas,
         gastos: gastos,
+        pedidos: pedidosCocina,
         ajustes: {
             amarillo: tiempoLimiteAmarillo,
             rojo: tiempoLimiteRojo,
@@ -1226,6 +1227,7 @@ function cargarEstado() {
         if (d) {
             historialVentas = d.ventas || [];
             gastos = d.gastos || [];
+            if (Array.isArray(d.pedidos)) pedidosCocina = d.pedidos;
             if (d.ajustes) {
                 tiempoLimiteAmarillo = d.ajustes.amarillo || 10;
                 tiempoLimiteRojo = d.ajustes.rojo || 17;
@@ -1275,6 +1277,7 @@ function initFirebase() {
         if (typeof firebase === 'undefined' || !firebase.initializeApp) return;
         const cfg = {
             apiKey: "AIzaSyB8GibxbJJh8qZx2KtM90_D7YV59aP9iZY",
+            databaseURL: "https://caja-cocina-cdc89-default-rtdb.firebaseio.com/",
             authDomain: "caja-cocina.firebaseapp.com",
             projectId: "caja-cocina",
             storageBucket: "caja-cocina.firebasestorage.app",
@@ -1303,6 +1306,7 @@ function snapshotEstado() {
     menuItems.forEach(p => { menuCfg[p.id] = {categoria:p.categoria, nombre:p.nombre, precio:p.precio, tiempo:p.tiempo, activo:p.activo, stock:p.stock, eliminado:!!p.eliminado}; });
     return {
         ventas: historialVentas, gastos: gastos, usuarios: usuarios, menuCfg: menuCfg,
+        pedidos: pedidosCocina,
         gid: idGlobal, num: numDiario,
         ajustes: {amarillo: tiempoLimiteAmarillo, rojo: tiempoLimiteRojo, lote: loteHabilitado, empq: valorEmpaque, exentas: exentasEmpaque},
         insumos: insumos, recetas: recetas, proveedores: proveedores, clientes: clientes,
@@ -1334,6 +1338,7 @@ function aplicarRemoto(d) {
     try {
         if (Array.isArray(d.ventas)) historialVentas = d.ventas;
         if (Array.isArray(d.gastos)) gastos = d.gastos;
+        if (Array.isArray(d.pedidos)) pedidosCocina = d.pedidos;
         if (Array.isArray(d.usuarios) && d.usuarios.length) usuarios = d.usuarios;
         if (d.menuCfg) aplicarMenuCfgRemoto(d.menuCfg);
         if (d.gid) idGlobal = d.gid;
@@ -1354,7 +1359,7 @@ function aplicarRemoto(d) {
         if (d.impresion) ajustesImpresion = Object.assign(ajustesImpresion, d.impresion);
         renderAjustesImpresion();
         renderInventario(); renderInsumos(); renderRecetasAdmin(); renderProveedores(); renderClientes(); renderCajaPanel();
-        actualizarReportes(); actualizarCarrito();
+        actualizarReportes(); actualizarCarrito(); actualizarVistaCocina(); renderMesasEstado();
     } finally { setTimeout(() => { fbSyncing = false; }, 400); }
 }
 
@@ -2010,10 +2015,12 @@ function confirmarInicial(inicial) {
         pendienteLista = null;
         cerrarIniciales();
         if (ped) terminarLista(ped);
+        guardarEstado();
         return;
     }
     cerrarIniciales();
     actualizarVistaCocina();
+    guardarEstado();
 }
 function desmarcarDesdeModal() {
     if (!contextoInicial) return;
@@ -2022,6 +2029,7 @@ function desmarcarDesdeModal() {
     delete despachoPorItem[key];
     cerrarIniciales();
     actualizarVistaCocina();
+    guardarEstado();
 }
 function cerrarIniciales() {
     document.getElementById('modal-iniciales').style.display = 'none';
@@ -2061,6 +2069,7 @@ function terminarLista(p) {
     alert('✅ Comanda #' + p.num + ' marcada como lista.\nDespacho: ' + (quienes.join(', ') || '—'));
     actualizarVistaCocina();
     renderMesasEstado();
+    guardarEstado();
 }
 
 setInterval(() => { if (rolActual === 'Cocina') actualizarVistaCocina(); }, 3000);
@@ -2726,6 +2735,7 @@ function liberarMesa(n) {
     actualizarVistaCocina();
     actualizarReportes();
     renderMesasEstado();
+    guardarEstado();
 }
 
 function renderMapaSalon(validas) {
