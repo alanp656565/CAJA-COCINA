@@ -1,4 +1,4 @@
-<!-- © 2026 El Manglar de los Cangrejos — Todos los Derechos Reservados | Uso interno únicamente | No distribuir ni vender sin autorización, PARA INFORMACION CONTACTE AL DESARROLLADOR -->
+<!-- © 2026 El Manglar de los Cangrejos — Todos los Derechos Reservados | Uso interno únicamente | No distribuir ni vender sin autorización -->
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -2371,11 +2371,29 @@ onSnapshot(q, (snapshot) => {
         window.pedidosEnTiempoReal.unshift(nuevo);
         const audio = document.getElementById('sonido-nuevo-pedido');
         if (audio) { audio.currentTime = 0; audio.play().catch(()=>{}); }
-        if (typeof actualizarListaPedidos === 'function') actualizarListaPedidos();
+        if (typeof renderizarPedidosCocina === 'function') renderizarPedidosCocina();
       }
     }
   });
 });
+// ======================================
+// 🔄 DETECCIÓN AUTOMÁTICA DE PEDIDOS
+// ======================================
+const guardarOriginal = Array.prototype.unshift;
+Array.prototype.unshift = function(...elementos) {
+  const resultado = guardarOriginal.apply(this, elementos);
+  
+  // Si es un pedido nuevo, lo enviamos a Cocina
+  if (this === pedidosLocales && elementos.length > 0) {
+    const pedido = elementos[0];
+    if (pedido && pedido.items && window.enviarACocina) {
+      window.enviarACocina(pedido);
+      console.log("📤 Pedido enviado a Cocina automáticamente");
+    }
+  }
+  return resultado;
+};
+
 </script>
 
 </body>
