@@ -133,7 +133,6 @@
     </style>
 </head>
 <body>
-<!-- FIN PARTE 1 ================================================== -->
     <!-- ==============================================
          PANTALLA DE INICIO DE SESIÓN
          ============================================== -->
@@ -241,7 +240,6 @@
                 </div>
             </div>
         </section>
-<!-- FIN PARTE 2 ================================================== -->
         <!-- 🍳 PANTALLA COCINA -->
         <section id="pantalla-cocina" class="pantalla oculto">
             <div class="pantalla-titulo">
@@ -477,7 +475,6 @@
             <p class="ticket-centrar" style="margin-top:20px;">¡Gracias por su visita! 🦀</p>
         </div>
     </div>
-<!-- FIN PARTE 3 ================================================== -->
     <script>
         // ==============================================
         // CONFIGURACIÓN DE FIREBASE
@@ -695,7 +692,6 @@
             const opciones = { weekday:'long', year:'numeric', month:'long', day:'numeric' };
             document.getElementById('fecha-actual').textContent = hoy.toLocaleDateString('es-EC', opciones);
         }
-// FIN PARTE 4 ==================================================
         // ==============================================
         // GESTIÓN DE MESAS
         // ==============================================
@@ -924,7 +920,6 @@
                 console.log("🔇 Sonido bloqueado por el navegador — haz clic una vez en la página:", err);
             });
         }
-// FIN PARTE 5 ==================================================
         // ==============================================
         // ENVIAR PEDIDO A COCINA
         // ==============================================
@@ -1053,7 +1048,6 @@
                 elemento.innerHTML = elemento.innerHTML.replace('⬜', '✅');
             }
         }
-// FIN PARTE 6 ==================================================
         // ==============================================
         // MODAL DE PAGO
         // ==============================================
@@ -1210,7 +1204,6 @@
                 }, 300);
             }
         }
-// FIN PARTE 7 ==================================================
         // ==============================================
         // CUADRE DE CAJA — APERTURA, EGRESOS Y CIERRE
         // ==============================================
@@ -1448,7 +1441,6 @@
             contenido += `</table>`;
             document.getElementById('reporte-contenido').innerHTML = contenido;
         }
-// FIN PARTE 8 ==================================================
         // ==============================================
         // AJUSTES — CATEGORÍAS, INSUMOS Y PROVEEDORES
         // ==============================================
@@ -1596,4 +1588,3 @@
     </script>
 </body>
 </html>
-<!-- FIN PARTE 9 ================================================== -->
