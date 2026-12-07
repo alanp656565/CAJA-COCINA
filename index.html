@@ -1,3 +1,278 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>POS - Caja y Cocina</title>
+    <style>
+        :root {
+            --fondo: #1a1a2e;
+            --panel: #16213e;
+            --primario: #00a8cc;
+            --exito: #4cc96a;
+            --advertencia: #f9c74f;
+            --peligro: #f94144;
+            --texto: #ffffff;
+            --texto-claro: #b8b8d1;
+            --borde: #2d2d44;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
+        body { background: var(--fondo); color: var(--texto); min-height: 100vh; }
+        .oculto { display: none !important; }
+        .vista { padding: 12px; max-width: 1200px; margin: 0 auto; }
+        button { 
+            border: none; border-radius: 8px; padding: 10px 16px; 
+            font-size: 15px; font-weight: 500; cursor: pointer; transition: transform 0.15s;
+        }
+        button:active { transform: scale(0.97); }
+        .btn-primario { background: var(--primario); color: white; }
+        .btn-exito { background: var(--exito); color: white; }
+        .btn-peligro { background: var(--peligro); color: white; }
+        .btn-gris { background: var(--borde); color: var(--texto); }
+        .panel-lote { background: var(--panel); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+        .tkt-item { padding: 6px 4px; cursor: pointer; border-radius: 4px; }
+        .tkt-item:hover { background: rgba(255,255,255,0.05); }
+        .tkt-item.tachado { text-decoration: line-through; color: var(--texto-claro); }
+        .comanda-cocina { 
+            background: var(--panel); border-radius: 10px; padding: 14px; margin-bottom: 12px;
+            border-left: 4px solid var(--exito);
+        }
+        .comanda-cocina.amarillo { border-left-color: var(--advertencia); }
+        .comanda-cocina.rojo { border-left-color: var(--peligro); }
+        .comanda-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .tiempo { font-size: 13px; padding: 2px 8px; border-radius: 10px; background: var(--exito); color: #000; font-weight: 500; }
+        .tiempo.amarillo { background: var(--advertencia); }
+        .tiempo.rojo { background: var(--peligro); color: white; }
+        .btn-listo { background: var(--exito); color: white; width: 100%; margin-top: 10px; }
+        h2, h3 { margin-bottom: 12px; color: var(--texto); }
+        input, select { 
+            background: var(--borde); border: none; border-radius: 6px; padding: 8px 12px; 
+            color: var(--texto); font-size: 14px; width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <!-- SELECCIÓN DE EQUIPO -->
+    <div id="seleccion-equipo" class="vista">
+        <h2 style="text-align:center; margin-top:40px; margin-bottom:30px;">Sistema POS — Selección de Equipo</h2>
+        <div style="display:grid; gap:16px; max-width:400px; margin:0 auto;">
+            <button class="btn-primario" style="padding:20px; font-size:18px;" onclick="entrarComoCaja()">💰 Caja / Punto de Venta</button>
+            <button class="btn-exito" style="padding:20px; font-size:18px;" onclick="entrarComoCocina()">👨‍🍳 Cocina / Comandas</button>
+        </div>
+        <div style="max-width:400px; margin:30px auto; text-align:center;">
+            <label style="display:flex; align-items:center; justify-content:center; gap:8px; cursor:pointer;">
+                <input type="checkbox" id="kds-sonido" checked> Activar sonido de nueva comanda 🔔
+            </label>
+        </div>
+    </div>
+
+    <!-- CAJA — Punto de Venta -->
+    <div id="caja" class="vista oculto">
+        <button id="btn-cocina-inicio" class="btn-gris" style="display:none;" onclick="volverAlInicio()">🔙 Volver al Inicio</button>
+        <h2>💰 Punto de Venta</h2>
+        <!-- Aquí va tu interfaz de caja existente -->
+        <div id="area-trabajo-caja">
+            <p style="color:var(--texto-claro); text-align:center; padding:40px;">Interfaz de Caja cargada correctamente ✅</p>
+            <button class="btn-primario" onclick="crearPedidoPrueba()">🧪 Crear Pedido de Prueba</button>
+        </div>
+    </div>
+    <!-- COCINA — Vista exclusiva, sin datos financieros -->
+    <div id="cocina" class="vista oculto">
+        <button id="btn-cocina-inicio" class="btn-gris" style="display:none;" onclick="volverAlInicio()">🔙 Volver al Inicio (Selección de Equipo)</button>
+        
+        <h2 style="margin-bottom:16px;">👨‍🍳 Comandas en Preparación</h2>
+
+        <div class="panel-lote">
+            <h3>📦 Producción en Lote — Platos Duplicados en Cola</h3>
+            <div id="lote-badges">
+                <span style="color:var(--texto-claro);font-size:.85rem;">Sin platos duplicados en cola</span>
+            </div>
+        </div>
+
+        <h3 style="margin:8px 0 10px 0;">📋 Cola de Comandas (FIFO)</h3>
+        <div id="cola-cocina" class="cola-cocina"></div>
+    </div>
+<script>
+// ======================================
+// 🔧 VARIABLES GLOBALES
+// ======================================
+let rolActual = null;
+let pedidosCocina = [];
+let tachados = new Set();
+let despachoPorItem = {};
+let ultimaVersionPedidos = '';
+let sonidoActivado = true;
+let historialVentas = JSON.parse(localStorage.getItem('historialVentas') || '[]');
+
+// Configuración Firebase — REVISA que coincida con tu proyecto
+const FIREBASE_URL = "https://caja-cocina-default-rtdb.firebaseio.com/";
+
+// Simulación simple de subida a Firebase — reemplaza con tu función real
+function subirFirebase() {
+    localStorage.setItem('pedidosCocina', JSON.stringify(pedidosCocina));
+    console.log("☁️ Sincronizado con Firebase");
+}
+
+// Leer desde Firebase
+async function leerFirebase() {
+    try {
+        const local = localStorage.getItem('pedidosCocina');
+        if (local) {
+            const datos = JSON.parse(local);
+            if (Array.isArray(datos)) pedidosCocina = datos;
+        }
+    } catch (e) {
+        console.log("⚠️ No se pudo leer:", e);
+    }
+}
+// ======================================
+// 🔔 SONIDO DE ALERTA — Comanda nueva
+// ======================================
+function reproducirSonidoNuevoPedido() {
+    const checkbox = document.getElementById('kds-sonido');
+    if (checkbox && !checkbox.checked) return;
+    
+    const audioNuevo = new Audio("data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLI8fQAA");
+    audioNuevo.volume = 1.0;
+    audioNuevo.play().catch(err => {
+        console.log("🔔 Haz clic en la página primero para activar el sonido:", err);
+    });
+}
+
+// ======================================
+// 🔄 NAVEGACIÓN — Cambiar de vista
+// ======================================
+function entrarComoCaja() {
+    rolActual = 'Caja';
+    document.getElementById('seleccion-equipo').classList.add('oculto');
+    document.getElementById('caja').classList.remove('oculto');
+    console.log("✅ Modo CAJA activo");
+}
+
+function entrarComoCocina() {
+    rolActual = 'Cocina';
+    document.getElementById('seleccion-equipo').classList.add('oculto');
+    document.getElementById('cocina').classList.remove('oculto');
+    leerFirebase();
+    actualizarVistaCocina();
+    console.log("✅ Modo COCINA activo");
+}
+
+function volverAlInicio() {
+    rolActual = null;
+    document.getElementById('seleccion-equipo').classList.remove('oculto');
+    document.getElementById('caja').classList.add('oculto');
+    document.getElementById('cocina').classList.add('oculto');
+}
+// ======================================
+// 📊 ACTUALIZAR VISTA DE COCINA
+// ======================================
+function actualizarVistaCocina() {
+    const cola = document.getElementById('cola-cocina');
+    if (!cola) return;
+    
+    const pendientes = pedidosCocina.filter(p => !p.despachado);
+    
+    if (pendientes.length === 0) {
+        cola.innerHTML = '<p style="color:var(--texto-claro); text-align:center; padding:20px;">✅ Sin comandas en cola</p>';
+        return;
+    }
+    
+    cola.innerHTML = pendientes.map(p => {
+        const minutos = Math.floor((Date.now() - new Date(p.horaLlegada)) / 60000);
+        let color = '';
+        if (minutos >= 15) color = 'rojo';
+        else if (minutos >= 10) color = 'amarillo';
+        
+        const itemsHtml = p.items.map(it => {
+            const clave = `${p.gid}-${it.id}`;
+            const tachado = p.despachos && p.despachos[clave] ? 'tachado' : '';
+            const icono = tachado ? '✅' : '⬜';
+            return `<div class="tkt-item ${tachado}" onclick="toggleItemDespachado('${clave}', this)">${icono} ${it.cantidad}x ${it.nombre}</div>`;
+        }).join('');
+        
+        return `
+        <div class="comanda-cocina ${color}">
+            <div class="comanda-header">
+                <strong>Comanda #${p.gid}</strong>
+                <span class="tiempo ${color}">${minutos} min</span>
+            </div>
+            <div style="font-size:14px; color:var(--texto-claro); margin-bottom:8px;">
+                Mesa: ${p.mesa || 'Para llevar'} | ${p.hora}
+            </div>
+            <div>${itemsHtml}</div>
+            <button class="btn-listo" onclick="pedidoLista('${p.gid}')">✅ Comanda Lista</button>
+        </div>`;
+    }).join('');
+}
+
+// ======================================
+// 📝 TACHAR ITEMS — Sincronizar entre dispositivos
+// ======================================
+function toggleItemDespachado(clave, elemento) {
+    const pedidoId = clave.split('-')[0];
+    const pedido = pedidosCocina.find(p => p.gid === pedidoId);
+    
+    if (tachados.has(clave)) {
+        tachados.delete(clave);
+        despachoPorItem[clave] = false;
+        elemento.classList.remove('tachado');
+        elemento.innerHTML = elemento.innerHTML.replace('✅', '⬜');
+    } else {
+        tachados.add(clave);
+        despachoPorItem[clave] = true;
+        elemento.classList.add('tachado');
+        elemento.innerHTML = elemento.innerHTML.replace('⬜', '✅');
+    }
+    
+    // ✅ Guardar cambios para sincronizar con otros dispositivos
+    if (pedido) {
+        pedido.despachos = pedido.despachos || {};
+        pedido.despachos[clave] = despachoPorItem[clave];
+        subirFirebase();
+    }
+}
+// ======================================
+// ✅ COMANDO LISTO — Mover a historial y eliminar de cola
+// ======================================
+async function pedidoLista(pedidoId) {
+    const p = pedidosCocina.find(x => x.gid === pedidoId);
+    if (!p) return;
+    
+    // Guardar estado de los items marcados
+    p.despachos = p.despachos || {};
+    Object.keys(despachoPorItem).forEach(k => {
+        if (k.startsWith(p.gid + '-')) {
+            p.despachos[k] = despachoPorItem[k];
+            delete despachoPorItem[k];
+            tachados.delete(k);
+        }
+    });
+    
+    // ✅ Marcar como completada con fecha y tiempo
+    p.despachado = true;
+    p.fechaDespacho = new Date().toISOString();
+    p.tiempoTotal = Math.round((new Date() - new Date(p.horaLlegada)) / 60000);
+    
+    // ✅ Guardar en HISTORIAL para reportes
+    historialVentas.unshift(p);
+    localStorage.setItem('historialVentas', JSON.stringify(historialVentas));
+    
+    // ✅ ELIMINAR de la cola activa — NO vuelve a aparecer
+    pedidosCocina = pedidosCocina.filter(x => x.gid !== pedidoId);
+    
+    // ✅ Guardar cambios en Firebase
+    subirFirebase();
+    
+    // Limpiar variables de este pedido
+    tachados.clear();
+    despachoPorItem = {};
+    
+    // ✅ Actualizar pantalla
+    actualizarVistaCocina();
+    console.log("✅ Comanda despachada y movida a historial:", pedidoId);
+}
+
 // ======================================
 // ⚡ REVISAR CAMBIOS — Versión con respaldo LocalStorage
 // ======================================
@@ -25,3 +300,44 @@ async function pollFirebaseEstado() {
         console.log("⚠️ Sin cambios:", e);
     }
 }
+// ======================================
+// 🧪 CREAR PEDIDO DE PRUEBA — Desde Caja a Cocina
+// ======================================
+function crearPedidoPrueba() {
+    const nuevoPedido = {
+        gid: Date.now(),
+        horaLlegada: new Date().toISOString(),
+        hora: new Date().toLocaleTimeString('es-EC', { hour:'2-digit', minute:'2-digit' }),
+        mesa: prompt("Número de mesa:", "1") || "1",
+        items: [
+            { id: 1, cantidad: 2, nombre: "Arroz Marinero" },
+            { id: 2, cantidad: 1, nombre: "Encebollado de Pescado" }
+        ],
+        despachado: false,
+        despachos: {}
+    };
+    
+    // ✅ Agregar a cola de Cocina
+    pedidosCocina.unshift(nuevoPedido);
+    subirFirebase();
+    
+    alert("✅ Pedido enviado a Cocina — Revisa la tablet");
+    console.log("📤 Pedido enviado:", nuevoPedido);
+}
+
+// ======================================
+// 🔄 INICIAR SINCRONIZACIÓN AUTOMÁTICA
+// ======================================
+// ⚡ Revisar cambios cada 1.5 segundos
+setInterval(pollFirebaseEstado, 1500);
+
+// Refrescar vista de Cocina cada 3 segundos
+setInterval(() => {
+    if (rolActual === 'Cocina') actualizarVistaCocina();
+}, 3000);
+
+// Cargar datos guardados al iniciar
+leerFirebase();
+</script>
+</body>
+</html>
