@@ -1233,6 +1233,7 @@ let mesaPendiente = null;
 let cobroPendiente = null;
 const tachados = new Set();
 const despachoPorItem = {};        // clave gid-itemId -> inicial de quien despachó
+let cerradosGids = new Set();       // GID cerrados en cualquier equipo: nadie los muestra en cola
 let loteLineas = [];
 let contextoInicial = null;        // {pedidoId, itemId} del modal de despacho
 
@@ -1260,6 +1261,7 @@ function guardarEstado() {
         ventas: historialVentas,
         gastos: gastos,
         pedidos: pedidosCocina,
+        cerrados: [...cerradosGids],
         ajustes: {
             amarillo: tiempoLimiteAmarillo,
             rojo: tiempoLimiteRojo,
@@ -1292,6 +1294,7 @@ function cargarEstado() {
             historialVentas = d.ventas || [];
             gastos = d.gastos || [];
             if (Array.isArray(d.pedidos)) pedidosCocina = d.pedidos;
+            if (Array.isArray(d.cerrados)) d.cerrados.forEach(g => cerradosGids.add(g));
             if (d.ajustes) {
                 tiempoLimiteAmarillo = d.ajustes.amarillo || 10;
                 tiempoLimiteRojo = d.ajustes.rojo || 17;
@@ -1337,7 +1340,7 @@ function cargarEstado() {
 
 // ================= FIREBASE: SYNC MULTIDISPOSITIVO =================
 const FIREBASE_URL = "https://caja-cocina-cdc89-default-rtdb.firebaseio.com";
-const APP_VERSION = "v8-20261208";
+const APP_VERSION = "v9-20261208";
 let fbDb = null;
 let fbSyncing = false;
 let ultimoErrorSync = null;
@@ -1443,7 +1446,7 @@ function snapshotEstado() {
     return {
         ventas: dedupePorGid(historialVentas), gastos: gastos, usuarios: usuarios, menuCfg: menuCfg,
         categorias: CATEGORIAS,
-        pedidos: dedupePorGid(pedidosCocina),
+        pedidos: dedupePorGid(pedidosCocina), cerradosGids: [...cerradosGids],
         gid: idGlobal, num: numDiario,
         ajustes: {amarillo: tiempoLimiteAmarillo, rojo: tiempoLimiteRojo, lote: loteHabilitado, empq: valorEmpaque, exentas: exentasEmpaque},
         insumos: insumos, recetas: recetas, proveedores: proveedores, clientes: clientes,
@@ -1612,9 +1615,14 @@ function aplicarRemoto(d) {
     try {
         const hayPedidos = Array.isArray(d.pedidos) && d.pedidos.length > 0;
         const hayVentas = Array.isArray(d.ventas) && d.ventas.length > 0;
+        if (Array.isArray(d.cerradosGids)) (d.cerradosGids || []).forEach(g => cerradosGids.add(g));
         if (Array.isArray(d.ventas)) historialVentas = hayVentas ? mergeVentasRemotas(d.ventas, historialVentas) : [];
         if (Array.isArray(d.gastos)) gastos = d.gastos;
-        if (Array.isArray(d.pedidos)) pedidosCocina = hayPedidos ? mergePedidosRemotos(d.pedidos, pedidosCocina) : [];
+        if (Array.isArray(d.pedidos)) {
+            pedidosCocina = hayPedidos ? mergePedidosRemotos(d.pedidos, pedidosCocina) : [];
+            pedidosCocina = pedidosCocina.filter(p => p.horaFin || p.estado === 'anulada' || !cerradosGids.has(p.gid));
+        }
+        historialVentas.forEach(v => { if (cerradosGids.has(v.gid) && !v.horaFin) v.horaFin = new Date().toISOString(); });
         if (!hayPedidos && !hayVentas && (Array.isArray(d.pedidos) || Array.isArray(d.ventas))) {
             numDiario = d.num || 1;
             tachados.clear();
@@ -1641,11 +1649,12 @@ function aplicarRemoto(d) {
         if (d.impresion) ajustesImpresion = Object.assign(ajustesImpresion, d.impresion);
         if (Array.isArray(d.categorias) && d.categorias.length) CATEGORIAS = d.categorias;
         if (typeof d.sonido === 'boolean') sonidoComanda = d.sonido;
+        try { actualizarVistaCocina(); renderMesasEstado(); } catch(e) { console.warn('Vista de cola remota omitida:', e.message); }
         renderAjustesImpresion(); actualizarSonidoKds();
         renderInventario(); renderInsumos(); renderRecetasAdmin(); renderProveedores(); renderClientes(); renderCajaPanel();
         renderMenuAdmin(); renderExentas(); cargarCategoria(categoriaActiva);
         try { actualizarReportes(); } catch(e) { console.warn('Reporte remoto omitido:', e.message); }
-        actualizarCarrito(); actualizarVistaCocina(); renderMesasEstado(); actualizarPanelCaja();
+        actualizarCarrito(); actualizarPanelCaja();
         try { guardarEstado(); } catch(e) { console.warn('Guardado remoto omitido:', e.message); }
         avisarCierreRemoto();
     } finally { setTimeout(() => { fbSyncing = false; }, 400); }
@@ -2274,7 +2283,7 @@ function badgeEmpaqueKDS(it, mesa) {
 
 function actualizarVistaCocina() {
     const cola = document.getElementById('cola-cocina');
-    const pendientes = pedidosCocina.filter(p => !p.horaFin && p.estado !== 'anulada');
+    const pendientes = pedidosCocina.filter(p => !p.horaFin && p.estado !== 'anulada' && !cerradosGids.has(p.gid));
     revisarNuevasComandas(pendientes);
     if (pendientes.length === 0) {
         cola.innerHTML = '<p style="color:var(--texto-claro);">Sin comandas en cola</p>';
@@ -2487,6 +2496,9 @@ function pedidoListo(pedidoId) {
 }
 function terminarLista(p) {
     p.horaFin = new Date();
+    cerradosGids.add(p.gid);
+    const v = historialVentas.find(x => x.gid === p.gid);
+    if (v) { v.horaFin = p.horaFin; v.despachos = Object.assign({}, v.despachos, p.despachos); }
     const quienes = [...new Set(Object.values(p.despachos))];
     alert('✅ Comanda #' + p.num + ' marcada como lista.\nDespacho: ' + (quienes.join(', ') || '—'));
     actualizarVistaCocina();
@@ -3211,7 +3223,7 @@ function renderMesasEstado() {
 function liberarMesa(n) {
     const afectadas = pedidosCocina.filter(p => !p.horaFin && p.estado !== 'anulada' && mesaCoincide(p.mesa, n));
     if (!afectadas.length) { alert('La Mesa ' + n + ' ya está libre.'); return; }
-    afectadas.forEach(p => { p.horaFin = new Date(); });
+    afectadas.forEach(p => { p.horaFin = new Date(); cerradosGids.add(p.gid); });
     actualizarVistaCocina();
     actualizarReportes();
     renderMesasEstado();
@@ -3311,6 +3323,7 @@ function archivarJornada() {
     numDiario = 1;
     tachados.clear();
     for (const k of Object.keys(despachoPorItem)) delete despachoPorItem[k];
+    cerradosGids.clear();
     limpiarPendientesEnNube();
     guardarEstado();
     actualizarVistaCocina();
@@ -3538,6 +3551,7 @@ function confirmarReset() {
     numDiario = 1;
     tachados.clear();
     for (const k of Object.keys(despachoPorItem)) delete despachoPorItem[k];
+    cerradosGids.clear();
     try { localStorage.removeItem(LS_JORNADAS); } catch(e) {}
     limpiarPendientesEnNube();
     guardarEstado();
