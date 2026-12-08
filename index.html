@@ -1337,6 +1337,7 @@ function cargarEstado() {
 
 // ================= FIREBASE: SYNC MULTIDISPOSITIVO =================
 const FIREBASE_URL = "https://caja-cocina-cdc89-default-rtdb.firebaseio.com";
+const APP_VERSION = "v8-20261208";
 let fbDb = null;
 let fbSyncing = false;
 let ultimoErrorSync = null;
@@ -1482,8 +1483,10 @@ async function subirFirebase() {
         await fbDb.ref('caja-cocina/estado').set(snapshotEstado());
         actualizarEstadoSync(true);
     } catch(e) {
+        fbSyncing = false;
         ultimoErrorSync = 'upload SDK: ' + e.message;
-        actualizarEstadoSync(false, 'error de subida a Firebase');
+        actualizarEstadoSync(false, 'error de subida a Firebase; reintentando por REST');
+        if (!supresionSubida) { try { await subirFirebaseREST(); } catch(_) {} }
     } finally {
         fbSyncing = false;
     }
@@ -1496,7 +1499,7 @@ function actualizarEstadoSync(ok, msg) {
         el.textContent = '⋯ Conectando…';
     } else if (ok) {
         el.style.background = '#1b5e20'; el.style.color = '#c8f7cd';
-        el.textContent = '☁ Nube OK';
+        el.textContent = '☁ Nube OK ' + APP_VERSION;
     } else {
         el.style.background = '#b71c1c'; el.style.color = '#ffe0e0';
         el.textContent = '⚠ ' + (msg || 'sin conexión con Firebase');
