@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>POS - El Manglar de los Cangrejos</title>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1437,19 +1440,29 @@ function snapshotEstado() {
     const menuCfg = {};
     menuItems.forEach(p => { menuCfg[p.id] = {categoria:p.categoria, nombre:p.nombre, precio:p.precio, tiempo:p.tiempo, activo:p.activo, stock:p.stock, eliminado:!!p.eliminado}; });
     return {
-        ventas: historialVentas, gastos: gastos, usuarios: usuarios, menuCfg: menuCfg,
+        ventas: dedupePorGid(historialVentas), gastos: gastos, usuarios: usuarios, menuCfg: menuCfg,
         categorias: CATEGORIAS,
-        pedidos: pedidosCocina,
+        pedidos: dedupePorGid(pedidosCocina),
         gid: idGlobal, num: numDiario,
         ajustes: {amarillo: tiempoLimiteAmarillo, rojo: tiempoLimiteRojo, lote: loteHabilitado, empq: valorEmpaque, exentas: exentasEmpaque},
         insumos: insumos, recetas: recetas, proveedores: proveedores, clientes: clientes,
         caja: caja, horario: horarioPrecios, impresion: ajustesImpresion, sonido: sonidoComanda, ts: Date.now()
     };
 }
+async function fusionarRemotosAntesDeSubir() {
+    try {
+        const res = await fetch(FIREBASE_URL + '/caja-cocina/estado.json', {cache: 'no-store'});
+        if (!res.ok) return;
+        const d = await res.json();
+        if (Array.isArray(d.pedidos)) pedidosCocina = mergePedidosRemotos(d.pedidos, pedidosCocina);
+        if (Array.isArray(d.ventas)) historialVentas = mergeVentasRemotas(d.ventas, historialVentas);
+    } catch(e) {}
+}
 async function subirFirebaseREST() {
     if (fbSyncing) return;
     fbSyncing = true;
     try {
+        await fusionarRemotosAntesDeSubir();
         const r = await fetch(FIREBASE_URL + '/caja-cocina/estado.json', {
             method: 'PUT',
             headers: {'Content-Type': 'application/json'},
@@ -1460,17 +1473,20 @@ async function subirFirebaseREST() {
     } catch(e) { ultimoErrorSync = 'upload REST: ' + e.message; actualizarEstadoSync(false, 'sin conexión con Firebase'); }
     setTimeout(() => { fbSyncing = false; }, 400);
 }
-function subirFirebase() {
+async function subirFirebase() {
     if (fbSyncing) return;
-    if (!fbDb) { subirFirebaseREST(); return; }
+    if (!fbDb) { await subirFirebaseREST(); return; }
+    fbSyncing = true;
     try {
-        fbSyncing = true;
-        const p = fbDb.ref('caja-cocina/estado').set(snapshotEstado());
-        if (p && p.then) {
-            p.then(() => {}, () => subirFirebaseREST())
-             .finally(() => { fbSyncing = false; });
-        } else fbSyncing = false;
-    } catch(e) { subirFirebaseREST(); }
+        await fusionarRemotosAntesDeSubir();
+        await fbDb.ref('caja-cocina/estado').set(snapshotEstado());
+        actualizarEstadoSync(true);
+    } catch(e) {
+        ultimoErrorSync = 'upload SDK: ' + e.message;
+        actualizarEstadoSync(false, 'error de subida a Firebase');
+    } finally {
+        fbSyncing = false;
+    }
 }
 function actualizarEstadoSync(ok, msg) {
     const el = document.getElementById('sync-status');
@@ -1515,6 +1531,21 @@ function aplicarMenuCfgRemoto(cfg) {
 }
 // Al sincronizar con otro equipo, las comandas ya listas o anuladas de este
 // equipo no deben revivir: se conservan los cierres locales y solo se mezcla lo nuevo.
+function dedupePorGid(lista) {
+    const cerrado = e => e && (e.horaFin || e.estado === 'anulada');
+    const mapa = new Map();
+    (lista || []).forEach(x => {
+        if (!x || x.gid == null) return;
+        const prev = mapa.get(x.gid);
+        if (!prev) { mapa.set(x.gid, Object.assign({}, x)); return; }
+        let base;
+        if (cerrado(prev) && !cerrado(x)) base = Object.assign({}, prev, {despachos: Object.assign({}, prev.despachos, x.despachos)});
+        else if (cerrado(x) && !cerrado(prev)) base = Object.assign({}, x, {despachos: Object.assign({}, prev.despachos, x.despachos)});
+        else base = Object.assign({}, prev, x, {despachos: Object.assign({}, prev.despachos, x.despachos)});
+        mapa.set(x.gid, base);
+    });
+    return [...mapa.values()];
+}
 function mergePedidosRemotos(remotos, locales) {
     const cerradas = new Map((locales || []).filter(p => p && (p.horaFin || p.estado === 'anulada')).map(p => [p.gid, p]));
     const vistos = new Set();
@@ -1531,7 +1562,7 @@ function mergePedidosRemotos(remotos, locales) {
         } else salida.push(rp);
     });
     (locales || []).forEach(lp => { if (!vistos.has(lp.gid)) salida.push(lp); });
-    return salida;
+    return dedupePorGid(salida);
 }
 function mergeVentasRemotas(remotas, locales) {
     const cerradas = new Map((locales || []).filter(v => v && (v.horaFin || v.estado === 'anulada')).map(v => [v.gid, v]));
@@ -1549,7 +1580,7 @@ function mergeVentasRemotas(remotas, locales) {
         } else salida.push(rv);
     });
     (locales || []).forEach(lv => { if (!vistos.has(lv.gid)) salida.push(lv); });
-    return salida;
+    return dedupePorGid(salida);
 }
 function aplicarRemoto(d) {
     fbSyncing = true;
@@ -1580,8 +1611,9 @@ function aplicarRemoto(d) {
         renderAjustesImpresion(); actualizarSonidoKds();
         renderInventario(); renderInsumos(); renderRecetasAdmin(); renderProveedores(); renderClientes(); renderCajaPanel();
         renderMenuAdmin(); renderExentas(); cargarCategoria(categoriaActiva);
-        actualizarReportes(); actualizarCarrito(); actualizarVistaCocina(); renderMesasEstado(); actualizarPanelCaja();
-        guardarEstado();
+        try { actualizarReportes(); } catch(e) { console.warn('Reporte remoto omitido:', e.message); }
+        actualizarCarrito(); actualizarVistaCocina(); renderMesasEstado(); actualizarPanelCaja();
+        try { guardarEstado(); } catch(e) { console.warn('Guardado remoto omitido:', e.message); }
     } finally { setTimeout(() => { fbSyncing = false; }, 400); }
 }
 
@@ -2116,7 +2148,7 @@ function finalizarPedido(mesa, banco, pagoExtra) {
         else pagos = [{forma: 'Efectivo', monto: total, exacto: !!(pagoExtra && pagoExtra.exacto),
                         vuelto: pagoExtra && pagoExtra.vuelto != null ? pagoExtra.vuelto : null}];
         const pedido = {
-            num: numDiario++, gid: idGlobal++,
+            num: numDiario++, gid: Date.now(),
             mesa: mesa, items: itemsVenta,
             itemsCocina: itemsVenta.filter(it => !it.esEmpaque),
             subtotal: subtotal, empaque: empaque, total: total,
@@ -3021,6 +3053,7 @@ function datosPeriodo(periodo) {
     const hoy = new Date();
     const enRango = f => {
         const d = new Date(f);
+        if (isNaN(d.getTime())) return false;
         if (periodo === 'semana') { const ini = new Date(hoy); ini.setDate(hoy.getDate() - hoy.getDay()); return d >= ini; }
         if (periodo === 'mes') return d.toISOString().slice(0, 7) === hoy.toISOString().slice(0, 7);
         if (periodo === 'anual') return d.getFullYear() === hoy.getFullYear();
