@@ -1459,7 +1459,7 @@ async function fusionarRemotosAntesDeSubir() {
     } catch(e) {}
 }
 async function subirFirebaseREST() {
-    if (fbSyncing) return;
+    if (fbSyncing || supresionSubida) return;
     fbSyncing = true;
     try {
         await fusionarRemotosAntesDeSubir();
@@ -1474,7 +1474,7 @@ async function subirFirebaseREST() {
     setTimeout(() => { fbSyncing = false; }, 400);
 }
 async function subirFirebase() {
-    if (fbSyncing) return;
+    if (fbSyncing || supresionSubida) return;
     if (!fbDb) { await subirFirebaseREST(); return; }
     fbSyncing = true;
     try {
@@ -1585,13 +1585,21 @@ function mergeVentasRemotas(remotas, locales) {
 function aplicarRemoto(d) {
     fbSyncing = true;
     try {
-        if (Array.isArray(d.ventas)) historialVentas = mergeVentasRemotas(d.ventas, historialVentas);
+        const hayPedidos = Array.isArray(d.pedidos) && d.pedidos.length > 0;
+        const hayVentas = Array.isArray(d.ventas) && d.ventas.length > 0;
+        if (Array.isArray(d.ventas)) historialVentas = hayVentas ? mergeVentasRemotas(d.ventas, historialVentas) : [];
         if (Array.isArray(d.gastos)) gastos = d.gastos;
-        if (Array.isArray(d.pedidos)) pedidosCocina = mergePedidosRemotos(d.pedidos, pedidosCocina);
+        if (Array.isArray(d.pedidos)) pedidosCocina = hayPedidos ? mergePedidosRemotos(d.pedidos, pedidosCocina) : [];
+        if (!hayPedidos && !hayVentas && (Array.isArray(d.pedidos) || Array.isArray(d.ventas))) {
+            numDiario = d.num || 1;
+            tachados.clear();
+            for (const k of Object.keys(despachoPorItem)) delete despachoPorItem[k];
+        } else if (d.num) {
+            numDiario = Math.max(numDiario || 1, d.num);
+        }
         if (Array.isArray(d.usuarios) && d.usuarios.length) usuarios = d.usuarios;
         if (d.menuCfg) aplicarMenuCfgRemoto(d.menuCfg);
         if (d.gid) idGlobal = d.gid;
-        if (d.num) numDiario = d.num;
         if (d.ajustes) {
             if (d.ajustes.amarillo) tiempoLimiteAmarillo = d.ajustes.amarillo;
             if (d.ajustes.rojo) tiempoLimiteRojo = d.ajustes.rojo;
@@ -2194,6 +2202,7 @@ function finalizarPedido(mesa, banco, pagoExtra) {
         actualizarVistaCocina();
         actualizarReportes();
         guardarEstado();
+        pollFirebaseEstado();
         abrirTicket(pedido, 'ticket');
         if (ajustesImpresion.auto) imprimirTicketAutomatico(pedido);
     } finally {
@@ -3206,6 +3215,22 @@ function renderMapaCalor(validas) {
     }).join('');
 }
 
+let supresionSubida = false;
+async function limpiarPendientesEnNube() {
+    supresionSubida = true;
+    try {
+        const base = snapshotEstado();
+        base.pedidos = [];
+        base.ventas = [];
+        base.num = numDiario;
+        await fetch(FIREBASE_URL + '/caja-cocina/estado.json', {
+            method: 'PUT',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(base)
+        });
+    } catch(e) {}
+    setTimeout(() => { supresionSubida = false; }, 1500);
+}
 function archivarJornada() {
     const validas = historialVentas.filter(v => v.estado !== 'anulada');
     if (validas.length === 0 && gastos.length === 0) {
@@ -3238,6 +3263,9 @@ function archivarJornada() {
     gastos = [];
     pedidosCocina = [];
     numDiario = 1;
+    tachados.clear();
+    for (const k of Object.keys(despachoPorItem)) delete despachoPorItem[k];
+    limpiarPendientesEnNube();
     guardarEstado();
     actualizarVistaCocina();
     actualizarReportes();
@@ -3463,7 +3491,9 @@ function confirmarReset() {
     historialJornadas = [];
     numDiario = 1;
     tachados.clear();
+    for (const k of Object.keys(despachoPorItem)) delete despachoPorItem[k];
     try { localStorage.removeItem(LS_JORNADAS); } catch(e) {}
+    limpiarPendientesEnNube();
     guardarEstado();
     actualizarVistaCocina();
     actualizarReportes();
