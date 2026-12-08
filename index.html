@@ -1255,7 +1255,7 @@ function exenta(categoria) { return exentasEmpaque.includes(categoria); }
 
 function guardarEstado() {
     const menuCfg = {};
-    menuItems.forEach(p => { menuCfg[p.id] = {categoria:p.categoria, nombre:p.nombre, precio:p.precio, tiempo:p.tiempo, activo:p.activo, stock:p.stock, eliminado:!!p.eliminado}; });
+    menuItems.forEach(p => { menuCfg[p.id] = {categoria:p.categoria, nombre:p.nombre, precio:p.precio, tiempo:p.tiempo, activo:p.activo, stock:p.stock, eliminado:!!p.eliminado, opcionesSopa:p.opcionesSopa || '', opcionesSegundo:p.opcionesSegundo || ''}; });
     const datos = {
         ventas: historialVentas,
         gastos: gastos,
@@ -1438,7 +1438,7 @@ function iniciarPanelDiagnostico() {
 }
 function snapshotEstado() {
     const menuCfg = {};
-    menuItems.forEach(p => { menuCfg[p.id] = {categoria:p.categoria, nombre:p.nombre, precio:p.precio, tiempo:p.tiempo, activo:p.activo, stock:p.stock, eliminado:!!p.eliminado}; });
+    menuItems.forEach(p => { menuCfg[p.id] = {categoria:p.categoria, nombre:p.nombre, precio:p.precio, tiempo:p.tiempo, activo:p.activo, stock:p.stock, eliminado:!!p.eliminado, opcionesSopa:p.opcionesSopa || '', opcionesSegundo:p.opcionesSegundo || ''}; });
     return {
         ventas: dedupePorGid(historialVentas), gastos: gastos, usuarios: usuarios, menuCfg: menuCfg,
         categorias: CATEGORIAS,
@@ -1525,7 +1525,7 @@ function aplicarMenuCfgRemoto(cfg) {
             nuevos.push({id:id, categoria:c.categoria || 'entradas', nombre:c.nombre || 'Plato', precio:c.precio || 0, tiempo:c.tiempo || 10, stock:(c.stock === undefined ? null : c.stock), activo:c.activo !== false, eliminado:!!c.eliminado});
             return;
         }
-        ['categoria','nombre','precio','tiempo','activo','stock','eliminado'].forEach(k => { if (c[k] !== undefined) p[k] = c[k]; });
+        ['categoria','nombre','precio','tiempo','activo','stock','eliminado','opcionesSopa','opcionesSegundo'].forEach(k => { if (c[k] !== undefined) p[k] = c[k]; });
     });
     if (nuevos.length) menuItems = menuItems.concat(nuevos);
 }
@@ -1582,6 +1582,28 @@ function mergeVentasRemotas(remotas, locales) {
     (locales || []).forEach(lv => { if (!vistos.has(lv.gid)) salida.push(lv); });
     return dedupePorGid(salida);
 }
+const cerradosVistos = new Set();
+function mostrarToast(msg) {
+    let t = document.getElementById('toast-app');
+    if (!t) {
+        t = document.createElement('div');
+        t.id = 'toast-app';
+        t.style.cssText = 'position:fixed;top:54px;right:10px;z-index:999998;background:#1b5e20;color:#fff;padding:10px 14px;border-radius:10px;font-size:.85rem;box-shadow:0 4px 14px rgba(0,0,0,.25);display:none;';
+        document.body.appendChild(t);
+    }
+    t.textContent = msg;
+    t.style.display = 'block';
+    clearTimeout(t._h);
+    t._h = setTimeout(() => { t.style.display = 'none'; }, 4500);
+}
+function avisarCierreRemoto() {
+    pedidosCocina.forEach(p => {
+        if (p && p.horaFin && !cerradosVistos.has(p.gid)) {
+            cerradosVistos.add(p.gid);
+            if (rolActual && rolActual !== 'Cocina') mostrarToast('✅ Comanda #' + p.num + ' lista · ' + (p.mesa || 'Mostrador'));
+        }
+    });
+}
 function aplicarRemoto(d) {
     fbSyncing = true;
     try {
@@ -1622,6 +1644,7 @@ function aplicarRemoto(d) {
         try { actualizarReportes(); } catch(e) { console.warn('Reporte remoto omitido:', e.message); }
         actualizarCarrito(); actualizarVistaCocina(); renderMesasEstado(); actualizarPanelCaja();
         try { guardarEstado(); } catch(e) { console.warn('Guardado remoto omitido:', e.message); }
+        avisarCierreRemoto();
     } finally { setTimeout(() => { fbSyncing = false; }, 400); }
 }
 
@@ -1946,6 +1969,14 @@ function toggleTodoLlevar(checked) {
     actualizarCarrito();
 }
 
+function listaOpciones(cadena) { return (cadena || '').split(',').map(x => x.trim()).filter(Boolean); }
+function elegirOpcion(idx, tipo, valor) {
+    const it = carritoActivo()[idx];
+    if (!it) return;
+    if (tipo === 'sopa') it.sopaElegida = valor;
+    else it.segundoElegida = valor;
+    actualizarCarrito();
+}
 function actualizarCarrito() {
     ['A','B','C'].forEach((letra, i) => {
         const tab = document.getElementById('ctab' + i);
@@ -1964,9 +1995,15 @@ function actualizarCarrito() {
         if (it.esEmpaque) {
             controles = `<div class="item-empaque"><span class="emp-costo">📦 Bolsa cobrada aparte</span></div>`;
         } else if (it.categoria === 'almuerzos') {
+            const mp = menuItems.find(x => x.id === it.id);
+            const sopas = mp ? listaOpciones(mp.opcionesSopa) : [];
+            const segs = mp ? listaOpciones(mp.opcionesSegundo) : [];
+            const selS = sopas.length ? `<select style="font-size:.72rem;margin:2px 2px 0 0;max-width:150px;" onchange="elegirOpcion(${idx},'sopa',this.value)"><option value="">Sopa…</option>${sopas.map(o => `<option value="${o}" ${it.sopaElegida === o ? 'selected' : ''}>${o}</option>`).join('')}</select>` : '';
+            const selG = segs.length ? `<select style="font-size:.72rem;margin:2px 2px 0 0;max-width:150px;" onchange="elegirOpcion(${idx},'segundo',this.value)"><option value="">Segundo…</option>${segs.map(o => `<option value="${o}" ${it.segundoElegida === o ? 'selected' : ''}>${o}</option>`).join('')}</select>` : '';
             controles = `<div class="item-empaque">
                 <label><input type="checkbox" ${it.sopaLlevar ? 'checked' : ''} onchange="toggleSopaLlevar(${idx},this.checked)"> 📦 Sopa llevar</label>
                 <label><input type="checkbox" ${it.segundoLlevar ? 'checked' : ''} onchange="toggleSegundoLlevar(${idx},this.checked)"> 📦 Segundo llevar</label>
+                ${selS}${selG}
                 <span class="emp-costo">+$${costoEmpaqueItem(it).toFixed(2)}</span></div>`;
         } else if (!exenta(it.categoria)) {
             controles = `<div class="item-empaque">
@@ -2250,13 +2287,13 @@ function actualizarVistaCocina() {
             const key = p.gid + '-' + it.id;
             const hecho = tachados.has(key);
             const desp = despachoPorItem[key] ? `<div class="tkt-despacho">Despachado por ${despachoPorItem[key]}</div>` : '';
-            return `<div class="tkt-item ${hecho ? 'hecho' : ''}" onclick="abrirIniciales(${p.gid},${it.id})">${it.cantidad}× ${nombreCorto(it.nombre)}${detalleLargo(it.nombre) ? ` <span class="tkt-tag">(${detalleLargo(it.nombre)})</span>` : ''}${badgeEmpaqueKDS(it, p.mesa)}${desp}</div>`;
+            const opc = [it.sopaElegida ? 'Sopa: ' + it.sopaElegida : '', it.segundoElegida ? 'Segundo: ' + it.segundoElegida : ''].filter(Boolean).join(' · ');
+            return `<div class="tkt-item ${hecho ? 'hecho' : ''}" onclick="abrirIniciales(${p.gid},${it.id})">${it.cantidad}× ${nombreCorto(it.nombre)}${opc ? ` <span class="tkt-tag">(${opc})</span>` : (detalleLargo(it.nombre) ? ` <span class="tkt-tag">(${detalleLargo(it.nombre)})</span>` : '')}${badgeEmpaqueKDS(it, p.mesa)}${desp}</div>`;
         }).join('');
         const etiquetaMesa = (typeof p.mesa === 'number' || String(p.mesa).indexOf('Mesa') === 0) ? '📍 ' + p.mesa : '🛍️ ' + p.mesa;
         return `<div class="ticket-kds ${color}">
             <div class="tkt-head">
                 <strong>Comanda #${p.num}</strong>
-                <small>GID ${p.gid}</small>
                 <small>${etiquetaMesa}</small>
             </div>
             <div class="tkt-body">${itemsHtml}</div>
@@ -2454,6 +2491,7 @@ function terminarLista(p) {
     actualizarReportes();
     renderHistorialCocina();
     guardarEstado();
+    subirFirebase();
 }
 
 setInterval(() => { if (rolActual === 'Cocina') actualizarVistaCocina(); }, 3000);
@@ -2569,7 +2607,10 @@ function ticketHTML(p, modo) {
     const cajero = p.cajeroNombre || p.cajero || '—';
     const mesa = typeof p.mesa === 'number' ? 'Mesa ' + p.mesa : (p.mesa || 'Mostrador');
     const lineas = (p.itemsCocina || p.items || []).filter(i => !i.esEmpaque)
-        .map(i => `${i.cantidad}× ${i.nombre} ........ $${(precioVenta(i) * i.cantidad).toFixed(2)}`).join('\n');
+        .map(i => {
+            const ext = [i.sopaElegida ? 'Sopa: ' + i.sopaElegida : '', i.segundoElegida ? 'Segundo: ' + i.segundoElegida : ''].filter(Boolean).join(' · ');
+            return `${i.cantidad}× ${i.nombre}${ext ? ' (' + ext + ')' : ''} ........ $${(precioVenta(i) * i.cantidad).toFixed(2)}`;
+        }).join('\n');
     const pagosTxt = (p.pagos && p.pagos.length)
         ? p.pagos.map(x => `${x.forma}: $${x.monto.toFixed(2)}${x.exacto ? ' (sin vuelto)' : ''}${x.vuelto != null && !x.exacto ? ` (vuelto $${(x.vuelto || 0).toFixed(2)})` : ''}`).join('\n')
         : `${p.formaPago || 'Efectivo'}${p.banco ? ' · ' + p.banco : ''}${p.recibido != null ? `\nRecibido $${p.recibido.toFixed(2)} · Vuelto $${(p.vuelto || 0).toFixed(2)}` : ''}`;
@@ -3514,6 +3555,9 @@ function renderMenuAdmin() {
         <div class="admin-row">
             <input data-id="${p.id}" data-k="nombre" value="${p.nombre.replace(/"/g, '&quot;')}">
             <input data-id="${p.id}" data-k="precio" type="number" step="0.01" min="0" value="${p.precio}">
+            ${p.categoria === 'almuerzos' ? `
+            <input data-id="${p.id}" data-k="opcionesSopa" placeholder="Sopas a elegir (separadas por coma)" value="${(p.opcionesSopa || '').replace(/"/g, '&quot;')}">
+            <input data-id="${p.id}" data-k="opcionesSegundo" placeholder="Segundos a elegir (separados por coma)" value="${(p.opcionesSegundo || '').replace(/"/g, '&quot;')}">` : ''}
             <label style="text-align:center;"><input type="checkbox" data-id="${p.id}" data-k="activo" ${p.activo ? 'checked' : ''}> Activo</label>
             <button class="btn btn-rojo" style="padding:4px 10px;font-size:.75rem;" onclick="eliminarPlato(${p.id})" title="Eliminar del menú">🗑️</button>
         </div>`).join('');
@@ -3525,6 +3569,8 @@ function guardarMenuAdmin() {
         if (inp.dataset.k === 'nombre') p.nombre = inp.value.trim() || p.nombre;
         if (inp.dataset.k === 'precio') p.precio = Math.max(0, parseFloat(inp.value) || p.precio);
         if (inp.dataset.k === 'activo') p.activo = inp.checked;
+        if (inp.dataset.k === 'opcionesSopa') p.opcionesSopa = inp.value;
+        if (inp.dataset.k === 'opcionesSegundo') p.opcionesSegundo = inp.value;
     });
     guardarEstado();
     cargarCategoria(categoriaActiva);
