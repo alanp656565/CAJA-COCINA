@@ -374,6 +374,7 @@ details.acordeon>.acordeon-cuerpo{padding:0 12px 10px;}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 </head>
 <body>
+<div id="sync-status" style="position:fixed;top:6px;left:6px;z-index:999999;font:11px sans-serif;padding:3px 9px;border-radius:10px;background:#455a64;color:#e0f2f1;">⋯ Conectando…</div>
 
 <!-- LOGIN -->
 <div id="login" class="login">
@@ -469,7 +470,7 @@ details.acordeon>.acordeon-cuerpo{padding:0 12px 10px;}
                     <div id="parcial-resumen" class="parcial-resumen oculto"></div>
                     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
                         <button class="btn-mini azul" onclick="abrirModalParcial()">🧩 Pago combinado</button>
-                        <button class="btn-mini gris" onclick="abrirUltimoTicket()">🖨Ticket</button>
+                        <button class="btn-mini gris" onclick="abrirUltimoTicket()">🖨 Último Ticket</button>
                     </div>
                 </div>
             </div>
@@ -1335,6 +1336,8 @@ function cargarEstado() {
 const FIREBASE_URL = "https://caja-cocina-cdc89-default-rtdb.firebaseio.com";
 let fbDb = null;
 let fbSyncing = false;
+let ultimoErrorSync = null;
+let dispositivoId = null;
 function initFirebase() {
     try {
         if (typeof firebase === 'undefined' || !firebase.initializeApp) return;
@@ -1353,7 +1356,7 @@ function initFirebase() {
             const d = snap.val();
             if (!d || fbSyncing) return;
             aplicarRemoto(d);
-        }, err => { console.warn('Firebase estado:', err && err.code); });
+        }, err => { ultimoErrorSync = 'listener estado: ' + (err && err.code); console.warn('Firebase estado:', err && err.code); });
         fbDb.ref('caja-cocina/jornadas').on('value', snap => {
             const arr = snap.val();
             if (Array.isArray(arr) && arr.length && !fbSyncing) {
@@ -1361,8 +1364,74 @@ function initFirebase() {
                 try { localStorage.setItem(LS_JORNADAS, JSON.stringify(arr)); } catch(e) {}
                 renderHistorialJornadas();
             }
-        }, err => { console.warn('Firebase jornadas:', err && err.code); });
+        }, err => { ultimoErrorSync = 'listener jornadas: ' + (err && err.code); console.warn('Firebase jornadas:', err && err.code); });
     } catch(e) { fbDb = null; }
+}
+function obtenerDispositivoId() {
+    try {
+        dispositivoId = localStorage.getItem('pos_device_id');
+        if (!dispositivoId) {
+            dispositivoId = 'D' + Math.random().toString(36).slice(2, 8);
+            localStorage.setItem('pos_device_id', dispositivoId);
+        }
+    } catch(e) { dispositivoId = 'D-local'; }
+    return dispositivoId;
+}
+async function latidoSync() {
+    const id = obtenerDispositivoId();
+    const body = {
+        rol: rolActual || 'sin sesion',
+        ua: navigator.userAgent.slice(0, 70),
+        ventas: historialVentas.length,
+        pedidos: pedidosCocina.length,
+        ts: Date.now()
+    };
+    try {
+        const r = await fetch(FIREBASE_URL + '/caja-cocina/heartbeat/' + id + '.json', {
+            method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)
+        });
+        if (!r.ok) ultimoErrorSync = 'latido HTTP ' + r.status;
+        return r.ok;
+    } catch(e) { ultimoErrorSync = 'latido: ' + e.message; return false; }
+}
+async function diagnosticoSync() {
+    const out = [];
+    const push = (k, v) => out.push(k + ': ' + v);
+    push('URL', location.href);
+    push('Dispositivo', obtenerDispositivoId());
+    push('SDK firebase', typeof firebase);
+    push('fbDb conectado', !!fbDb);
+    push('Error reciente', ultimoErrorSync || 'ninguno');
+    push('Local ventas / pedidos', historialVentas.length + ' / ' + pedidosCocina.length);
+    try {
+        const r = await fetch(FIREBASE_URL + '/caja-cocina/estado.json', {cache: 'no-store'});
+        push('GET estado HTTP', r.status);
+        if (r.ok) {
+            const d = await r.json();
+            push('DB ts', d && d.ts ? new Date(d.ts).toLocaleTimeString() : 'sin datos');
+            push('DB ventas / pedidos', (Array.isArray(d && d.ventas) ? d.ventas.length : 0) + ' / ' + (Array.isArray(d && d.pedidos) ? d.pedidos.length : 0));
+            push('DB usuarios', Array.isArray(d && d.usuarios) ? d.usuarios.length : 0);
+        }
+    } catch(e) { push('GET estado error', e.message); }
+    push('Latido subido', await latidoSync());
+    try {
+        const r2 = await fetch(FIREBASE_URL + '/caja-cocina/heartbeat.json?shallow=true');
+        if (r2.ok) {
+            const hb = await r2.json();
+            const ahora = Date.now();
+            const vivos = Object.entries(hb || {}).filter(([k, v]) => v && ahora - v.ts < 120000);
+            push('Equipos activos (2 min)', vivos.length ? vivos.map(([k, v]) => k + ' [' + (v.rol || '?') + '] ' + new Date(v.ts).toLocaleTimeString()).join('  ·  ') : 'solo este equipo');
+        }
+    } catch(e) {}
+    return out.join('\n');
+}
+function iniciarPanelDiagnostico() {
+    const div = document.createElement('div');
+    div.id = 'panel-diag';
+    div.style.cssText = 'position:fixed;right:8px;bottom:8px;z-index:999999;background:#101418;color:#7CFC9A;font:12px/1.45 monospace;padding:10px;border-radius:8px;max-width:440px;white-space:pre-wrap;max-height:62vh;overflow:auto;border:1px solid #2e7d32;';
+    document.body.appendChild(div);
+    const refrescar = async () => { try { div.textContent = await diagnosticoSync(); } catch(e) { div.textContent = 'DIAG ERROR: ' + e.message; } };
+    refrescar(); setInterval(refrescar, 3000);
 }
 function snapshotEstado() {
     const menuCfg = {};
@@ -1381,12 +1450,14 @@ async function subirFirebaseREST() {
     if (fbSyncing) return;
     fbSyncing = true;
     try {
-        await fetch(FIREBASE_URL + '/caja-cocina/estado.json', {
+        const r = await fetch(FIREBASE_URL + '/caja-cocina/estado.json', {
             method: 'PUT',
             headers: {'Content-Type': 'application/json'},
             body: JSON.stringify(snapshotEstado())
         });
-    } catch(e) {}
+        if (!r.ok) { ultimoErrorSync = 'upload REST HTTP ' + r.status; actualizarEstadoSync(false, 'Firebase HTTP ' + r.status); }
+        else actualizarEstadoSync(true);
+    } catch(e) { ultimoErrorSync = 'upload REST: ' + e.message; actualizarEstadoSync(false, 'sin conexión con Firebase'); }
     setTimeout(() => { fbSyncing = false; }, 400);
 }
 function subirFirebase() {
@@ -1401,14 +1472,29 @@ function subirFirebase() {
         } else fbSyncing = false;
     } catch(e) { subirFirebaseREST(); }
 }
+function actualizarEstadoSync(ok, msg) {
+    const el = document.getElementById('sync-status');
+    if (!el) return;
+    if (ok === null) {
+        el.style.background = '#455a64'; el.style.color = '#e0f2f1';
+        el.textContent = '⋯ Conectando…';
+    } else if (ok) {
+        el.style.background = '#1b5e20'; el.style.color = '#c8f7cd';
+        el.textContent = '☁ Nube OK';
+    } else {
+        el.style.background = '#b71c1c'; el.style.color = '#ffe0e0';
+        el.textContent = '⚠ ' + (msg || 'sin conexión con Firebase');
+    }
+}
 async function pollFirebaseEstado() {
     if (fbSyncing) return;
     try {
         const res = await fetch(FIREBASE_URL + '/caja-cocina/estado.json', {cache: 'no-store'});
-        if (!res.ok) return;
+        if (!res.ok) { ultimoErrorSync = 'poll HTTP ' + res.status; actualizarEstadoSync(false, 'Firebase HTTP ' + res.status); return; }
         const d = await res.json();
+        actualizarEstadoSync(true);
         if (d && !fbSyncing) aplicarRemoto(d);
-    } catch(e) {}
+    } catch(e) { ultimoErrorSync = 'poll: ' + e.message; actualizarEstadoSync(false, 'sin conexión con Firebase'); }
 }
 function subirJornadasFirebase() {
     if (!fbDb) return;
@@ -1524,8 +1610,10 @@ window.onload = function() {
     generarMesas();
     actualizarReportes();
     initFirebase();
+    actualizarEstadoSync(null);
     pollFirebaseEstado();
     setInterval(pollFirebaseEstado, 3500);
+    if (location.search.indexOf('diag=1') >= 0) iniciarPanelDiagnostico();
 };
 
 // ================= LOGIN Y ROLES =================
@@ -2220,6 +2308,7 @@ function despacharLote(inicial) {
     cerrarLote();
     const cerradas = gids.filter(g => verificarCierreAutomatico(g));
     actualizarVistaCocina();
+    guardarEstado();
     alert('🍽 ' + sel.length + ' plato(s) marcados por ' + inicial
         + (cerradas.length ? '\n✅ ' + cerradas.length + ' comanda(s) lista(s) y retirada(s) de la cola.'
                             : '\nLos pedidos nuevos permanecen en cola.'));
