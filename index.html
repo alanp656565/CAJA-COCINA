@@ -2492,6 +2492,7 @@ function terminarLista(p) {
     renderHistorialCocina();
     guardarEstado();
     subirFirebase();
+    pollFirebaseEstado();
 }
 
 setInterval(() => { if (rolActual === 'Cocina') actualizarVistaCocina(); }, 3000);
@@ -3212,6 +3213,7 @@ function liberarMesa(n) {
     actualizarReportes();
     renderMesasEstado();
     guardarEstado();
+    subirFirebase();
 }
 
 function renderMapaSalon(validas) {
