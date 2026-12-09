@@ -1340,7 +1340,12 @@ function cargarEstado() {
 
 // ================= FIREBASE: SYNC MULTIDISPOSITIVO =================
 const FIREBASE_URL = "https://caja-cocina-cdc89-default-rtdb.firebaseio.com";
-const APP_VERSION = "v10-20261208";
+// ============================================================
+// BASE DE DATOS FIREBASE  (NO CAMBIAR LA URL)
+// URL directa : https://caja-cocina-cdc89-default-rtdb.firebaseio.com/caja-cocina/estado.json
+// Consola     : https://console.firebase.google.com/project/caja-cocina-cdc89/database/caja-cocina-cdc89-default-rtdb/data/~2Fcaja-cocina
+// ============================================================
+const APP_VERSION = "v12-20261208";
 let fbDb = null;
 let fbSyncing = false;
 let aplicandoRemoto = false;
@@ -1448,7 +1453,7 @@ function snapshotEstado() {
     return {
         ventas: dedupePorGid(historialVentas), gastos: gastos, usuarios: usuarios, menuCfg: menuCfg,
         categorias: CATEGORIAS,
-        pedidos: dedupePorGid(pedidosCocina), cerradosGids: [...cerradosGids],
+        pedidos: dedupePorGid(pedidosCocina.filter(p => p && !p.horaFin && p.estado !== 'anulada' && !cerradosGids.has(p.gid))), cerradosGids: [...cerradosGids],
         gid: idGlobal, num: numDiario,
         ajustes: {amarillo: tiempoLimiteAmarillo, rojo: tiempoLimiteRojo, lote: loteHabilitado, empq: valorEmpaque, exentas: exentasEmpaque},
         insumos: insumos, recetas: recetas, proveedores: proveedores, clientes: clientes,
@@ -1461,7 +1466,10 @@ function fetchConTimeout(url, opts, ms) {
         opts = Object.assign({}, opts, {signal: ctrl.signal});
         setTimeout(() => { try { ctrl.abort(); } catch(e) {} }, ms);
     }
-    return fetch(url, opts);
+    return Promise.race([
+        fetch(url, opts),
+        new Promise((_, rej) => setTimeout(() => rej(new Error('espera de red ' + (ms / 1000) + 's')), ms))
+    ]);
 }
 async function fusionarRemotosAntesDeSubir() {
     try {
@@ -1471,8 +1479,8 @@ async function fusionarRemotosAntesDeSubir() {
         if (!d) return;
         if (Array.isArray(d.cerradosGids)) d.cerradosGids.forEach(g => cerradosGids.add(g));
         if (Array.isArray(d.pedidos)) {
-            pedidosCocina = mergePedidosRemotos(d.pedidos, pedidosCocina);
-            pedidosCocina = pedidosCocina.filter(p => p.horaFin || p.estado === 'anulada' || !cerradosGids.has(p.gid));
+            pedidosCocina = d.pedidos.length ? mergePedidosRemotos(d.pedidos, pedidosCocina) : [];
+            purgarCola();
         }
         if (Array.isArray(d.ventas)) historialVentas = mergeVentasRemotas(d.ventas, historialVentas);
         historialVentas.forEach(v => { if (cerradosGids.has(v.gid) && !v.horaFin) v.horaFin = new Date().toISOString(); });
@@ -1521,6 +1529,7 @@ async function subirFirebase() {
 function actualizarEstadoSync(ok, msg) {
     const el = document.getElementById('sync-status');
     if (!el) return;
+    el.title = 'Firebase: ' + FIREBASE_URL + '/caja-cocina/estado.json';
     if (ok === null) {
         el.style.background = '#455a64'; el.style.color = '#e0f2f1';
         el.textContent = '⋯ Conectando…';
@@ -1532,15 +1541,18 @@ function actualizarEstadoSync(ok, msg) {
         el.textContent = '⚠ ' + (msg || 'sin conexión con Firebase');
     }
 }
+let pollBusy = false;
 async function pollFirebaseEstado() {
-    if (fbSyncing || aplicandoRemoto) return;
+    if (pollBusy) return;
+    pollBusy = true;
     try {
         const res = await fetchConTimeout(FIREBASE_URL + '/caja-cocina/estado.json', {cache: 'no-store'}, 6000);
         if (!res.ok) { ultimoErrorSync = 'poll HTTP ' + res.status; actualizarEstadoSync(false, 'Firebase HTTP ' + res.status); return; }
         const d = await res.json();
         actualizarEstadoSync(true);
-        if (d && !fbSyncing) aplicarRemoto(d);
-    } catch(e) { ultimoErrorSync = 'poll: ' + e.message; actualizarEstadoSync(false, 'sin conexión con Firebase'); }
+        if (d && !aplicandoRemoto) aplicarRemoto(d);
+    } catch(e) { ultimoErrorSync = 'poll: ' + e.message; actualizarEstadoSync(false, 'sin conexión con Firebase: ' + e.message); }
+    finally { pollBusy = false; }
 }
 function subirJornadasFirebase() {
     if (!fbDb) return;
@@ -1561,6 +1573,9 @@ function aplicarMenuCfgRemoto(cfg) {
 }
 // Al sincronizar con otro equipo, las comandas ya listas o anuladas de este
 // equipo no deben revivir: se conservan los cierres locales y solo se mezcla lo nuevo.
+function purgarCola() {
+    pedidosCocina = pedidosCocina.filter(p => p && !p.horaFin && p.estado !== 'anulada' && !cerradosGids.has(p.gid));
+}
 function dedupePorGid(lista) {
     const cerrado = e => e && (e.horaFin || e.estado === 'anulada');
     const mapa = new Map();
@@ -1645,7 +1660,7 @@ function aplicarRemoto(d) {
         if (Array.isArray(d.gastos)) gastos = d.gastos;
         if (Array.isArray(d.pedidos)) {
             pedidosCocina = hayPedidos ? mergePedidosRemotos(d.pedidos, pedidosCocina) : [];
-            pedidosCocina = pedidosCocina.filter(p => p.horaFin || p.estado === 'anulada' || !cerradosGids.has(p.gid));
+            purgarCola();
         }
         historialVentas.forEach(v => { if (cerradosGids.has(v.gid) && !v.horaFin) v.horaFin = new Date().toISOString(); });
         if (!hayPedidos && !hayVentas && (Array.isArray(d.pedidos) || Array.isArray(d.ventas))) {
@@ -1687,32 +1702,34 @@ function aplicarRemoto(d) {
 
 // ================= INICIO =================
 window.onload = function() {
-    cargarEstado();
-    document.getElementById('t-amarillo').value = tiempoLimiteAmarillo;
-    document.getElementById('t-rojo').value = tiempoLimiteRojo;
-    document.getElementById('lote-toggle').checked = loteHabilitado;
-    document.getElementById('cfg-empq').value = valorEmpaque;
-    actualizarSonidoKds();
-    renderExentas();
-    renderMenuAdmin();
-    renderCategoriaAdmin();
-    renderInventario();
-    renderUsuarios();
-    renderHistorialJornadas();
-    renderInsumos();
-    renderRecetasAdmin();
-    renderProveedores();
-    renderClientes();
-    renderCajaPanel();
-    cargarHorarioUI();
-    renderAjustesImpresion();
-    cargarCategoria(categoriaActiva);
-    generarMesas();
-    actualizarReportes();
+    // 1) Carga local con defensa: si un dato viejo rompe una pantalla, la nube igual conecta.
+    try { cargarEstado(); } catch(e) { console.warn('cargarEstado:', e.message); }
+    try {
+        pedidosCocina = dedupePorGid(pedidosCocina);
+        historialVentas = dedupePorGid(historialVentas);
+        purgarCola();
+    } catch(e) { console.warn('limpieza inicial:', e.message); }
+
+    // 2) Conexión a Firebase ARRIBA DE TODO, antes de cualquier render.
     initFirebase();
     actualizarEstadoSync(null);
     pollFirebaseEstado();
     setInterval(pollFirebaseEstado, 3500);
+    window.addEventListener('online', () => pollFirebaseEstado());
+    window.addEventListener('offline', () => actualizarEstadoSync(false, 'sin conexión (red desconectada)'));
+
+    // 3) Resto de pantallas, cada una aislada para no detener la sincronización.
+    try { document.getElementById('t-amarillo').value = tiempoLimiteAmarillo; } catch(e) {}
+    try { document.getElementById('t-rojo').value = tiempoLimiteRojo; } catch(e) {}
+    try { document.getElementById('lote-toggle').checked = loteHabilitado; } catch(e) {}
+    try { document.getElementById('cfg-empq').value = valorEmpaque; } catch(e) {}
+    const pasos = [
+        actualizarSonidoKds, renderExentas, renderMenuAdmin, renderCategoriaAdmin, renderInventario,
+        renderUsuarios, renderHistorialJornadas, renderInsumos, renderRecetasAdmin, renderProveedores,
+        renderClientes, renderCajaPanel, cargarHorarioUI, renderAjustesImpresion, generarMesas, actualizarReportes
+    ];
+    pasos.forEach(fn => { try { fn(); } catch(e) { console.warn('Paso de inicio omitido (' + fn.name + '):', e.message); } });
+    try { cargarCategoria(categoriaActiva); } catch(e) { console.warn('cargarCategoria:', e.message); }
     if (location.search.indexOf('diag=1') >= 0) iniciarPanelDiagnostico();
 };
 
@@ -2542,6 +2559,7 @@ function terminarLista(p) {
     renderMesasEstado();
     actualizarReportes();
     renderHistorialCocina();
+    purgarCola();
     guardarEstado();
     subirFirebase();
     pollFirebaseEstado();
@@ -3272,6 +3290,7 @@ function liberarMesa(n) {
     actualizarVistaCocina();
     actualizarReportes();
     renderMesasEstado();
+    purgarCola();
     guardarEstado();
     subirFirebase();
 }
