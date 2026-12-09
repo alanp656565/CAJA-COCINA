@@ -1340,9 +1340,11 @@ function cargarEstado() {
 
 // ================= FIREBASE: SYNC MULTIDISPOSITIVO =================
 const FIREBASE_URL = "https://caja-cocina-cdc89-default-rtdb.firebaseio.com";
-const APP_VERSION = "v9-20261208";
+const APP_VERSION = "v10-20261208";
 let fbDb = null;
 let fbSyncing = false;
+let aplicandoRemoto = false;
+let pendingUpload = false;
 let ultimoErrorSync = null;
 let dispositivoId = null;
 function initFirebase() {
@@ -1361,7 +1363,7 @@ function initFirebase() {
         fbDb = firebase.database(app);
         fbDb.ref('caja-cocina/estado').on('value', snap => {
             const d = snap.val();
-            if (!d || fbSyncing) return;
+            if (!d || aplicandoRemoto) return;
             aplicarRemoto(d);
         }, err => { ultimoErrorSync = 'listener estado: ' + (err && err.code); console.warn('Firebase estado:', err && err.code); });
         fbDb.ref('caja-cocina/jornadas').on('value', snap => {
@@ -1453,45 +1455,67 @@ function snapshotEstado() {
         caja: caja, horario: horarioPrecios, impresion: ajustesImpresion, sonido: sonidoComanda, ts: Date.now()
     };
 }
+function fetchConTimeout(url, opts, ms) {
+    const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    if (ctrl) {
+        opts = Object.assign({}, opts, {signal: ctrl.signal});
+        setTimeout(() => { try { ctrl.abort(); } catch(e) {} }, ms);
+    }
+    return fetch(url, opts);
+}
 async function fusionarRemotosAntesDeSubir() {
     try {
-        const res = await fetch(FIREBASE_URL + '/caja-cocina/estado.json', {cache: 'no-store'});
+        const res = await fetchConTimeout(FIREBASE_URL + '/caja-cocina/estado.json', {cache: 'no-store'}, 6000);
         if (!res.ok) return;
         const d = await res.json();
-        if (Array.isArray(d.pedidos)) pedidosCocina = mergePedidosRemotos(d.pedidos, pedidosCocina);
+        if (!d) return;
+        if (Array.isArray(d.cerradosGids)) d.cerradosGids.forEach(g => cerradosGids.add(g));
+        if (Array.isArray(d.pedidos)) {
+            pedidosCocina = mergePedidosRemotos(d.pedidos, pedidosCocina);
+            pedidosCocina = pedidosCocina.filter(p => p.horaFin || p.estado === 'anulada' || !cerradosGids.has(p.gid));
+        }
         if (Array.isArray(d.ventas)) historialVentas = mergeVentasRemotas(d.ventas, historialVentas);
+        historialVentas.forEach(v => { if (cerradosGids.has(v.gid) && !v.horaFin) v.horaFin = new Date().toISOString(); });
     } catch(e) {}
 }
-async function subirFirebaseREST() {
-    if (fbSyncing || supresionSubida) return;
+async function subirFirebaseREST(force) {
+    if (supresionSubida) return;
+    if (!force && fbSyncing) { pendingUpload = true; return; }
     fbSyncing = true;
     try {
         await fusionarRemotosAntesDeSubir();
-        const r = await fetch(FIREBASE_URL + '/caja-cocina/estado.json', {
+        const r = await fetchConTimeout(FIREBASE_URL + '/caja-cocina/estado.json', {
             method: 'PUT',
             headers: {'Content-Type': 'application/json'},
             body: JSON.stringify(snapshotEstado())
-        });
+        }, 6000);
         if (!r.ok) { ultimoErrorSync = 'upload REST HTTP ' + r.status; actualizarEstadoSync(false, 'Firebase HTTP ' + r.status); }
         else actualizarEstadoSync(true);
     } catch(e) { ultimoErrorSync = 'upload REST: ' + e.message; actualizarEstadoSync(false, 'sin conexión con Firebase'); }
-    setTimeout(() => { fbSyncing = false; }, 400);
+    finally {
+        fbSyncing = false;
+        if (pendingUpload) { pendingUpload = false; setTimeout(subirFirebase, 180); }
+    }
 }
 async function subirFirebase() {
-    if (fbSyncing || supresionSubida) return;
+    if (supresionSubida) return;
+    if (fbSyncing) { pendingUpload = true; return; }
     if (!fbDb) { await subirFirebaseREST(); return; }
     fbSyncing = true;
     try {
         await fusionarRemotosAntesDeSubir();
-        await fbDb.ref('caja-cocina/estado').set(snapshotEstado());
+        await Promise.race([
+            fbDb.ref('caja-cocina/estado').set(snapshotEstado()),
+            new Promise((_, rej) => setTimeout(() => rej(new Error('SDK timeout 6s')), 6000))
+        ]);
         actualizarEstadoSync(true);
     } catch(e) {
-        fbSyncing = false;
         ultimoErrorSync = 'upload SDK: ' + e.message;
         actualizarEstadoSync(false, 'error de subida a Firebase; reintentando por REST');
-        if (!supresionSubida) { try { await subirFirebaseREST(); } catch(_) {} }
+        try { await subirFirebaseREST(true); } catch(_) {}
     } finally {
         fbSyncing = false;
+        if (pendingUpload) { pendingUpload = false; setTimeout(subirFirebase, 180); }
     }
 }
 function actualizarEstadoSync(ok, msg) {
@@ -1509,9 +1533,9 @@ function actualizarEstadoSync(ok, msg) {
     }
 }
 async function pollFirebaseEstado() {
-    if (fbSyncing) return;
+    if (fbSyncing || aplicandoRemoto) return;
     try {
-        const res = await fetch(FIREBASE_URL + '/caja-cocina/estado.json', {cache: 'no-store'});
+        const res = await fetchConTimeout(FIREBASE_URL + '/caja-cocina/estado.json', {cache: 'no-store'}, 6000);
         if (!res.ok) { ultimoErrorSync = 'poll HTTP ' + res.status; actualizarEstadoSync(false, 'Firebase HTTP ' + res.status); return; }
         const d = await res.json();
         actualizarEstadoSync(true);
@@ -1611,7 +1635,8 @@ function avisarCierreRemoto() {
     });
 }
 function aplicarRemoto(d) {
-    fbSyncing = true;
+    if (aplicandoRemoto) return;
+    aplicandoRemoto = true;
     try {
         const hayPedidos = Array.isArray(d.pedidos) && d.pedidos.length > 0;
         const hayVentas = Array.isArray(d.ventas) && d.ventas.length > 0;
@@ -1657,7 +1682,7 @@ function aplicarRemoto(d) {
         actualizarCarrito(); actualizarPanelCaja();
         try { guardarEstado(); } catch(e) { console.warn('Guardado remoto omitido:', e.message); }
         avisarCierreRemoto();
-    } finally { setTimeout(() => { fbSyncing = false; }, 400); }
+    } finally { setTimeout(() => { aplicandoRemoto = false; }, 250); }
 }
 
 // ================= INICIO =================
@@ -2024,7 +2049,15 @@ function actualizarCarrito() {
         } else {
             controles = `<div class="item-empaque"><span class="emp-costo">Exento de empaque</span></div>`;
         }
-        const sub = detalleLargo(it.nombre) ? `<br><small style="color:var(--texto-claro);">${detalleLargo(it.nombre)}</small>` : '';
+            const mpC = menuItems.find(x => x.id === it.id);
+            const conOpC = !!(mpC && (listaOpciones(mpC.opcionesSopa).length || listaOpciones(mpC.opcionesSegundo).length));
+            let subTxt = '';
+            if (it.categoria === 'almuerzos') {
+                subTxt = [it.sopaElegida ? 'Sopa: ' + it.sopaElegida : 'Sopa por elegir', it.segundoElegida ? 'Segundo: ' + it.segundoElegida : 'Segundo por elegir'].join(' · ');
+            } else {
+                subTxt = detalleLargo(it.nombre);
+            }
+            const sub = subTxt ? `<br><small style="color:var(--texto-claro);">${subTxt}</small>` : '';
         return `<div class="item-row">
             <div><strong>${nombreCorto(it.nombre)}</strong>${sub}<br><small>$${precioVenta(it).toFixed(2)} c/u</small>${controles}</div>
             <div class="cant-controls">
@@ -2299,8 +2332,12 @@ function actualizarVistaCocina() {
             const key = p.gid + '-' + it.id;
             const hecho = tachados.has(key);
             const desp = despachoPorItem[key] ? `<div class="tkt-despacho">Despachado por ${despachoPorItem[key]}</div>` : '';
-            const opc = [it.sopaElegida ? 'Sopa: ' + it.sopaElegida : '', it.segundoElegida ? 'Segundo: ' + it.segundoElegida : ''].filter(Boolean).join(' · ');
-            return `<div class="tkt-item ${hecho ? 'hecho' : ''}" onclick="abrirIniciales(${p.gid},${it.id})">${it.cantidad}× ${nombreCorto(it.nombre)}${opc ? ` <span class="tkt-tag">(${opc})</span>` : (detalleLargo(it.nombre) ? ` <span class="tkt-tag">(${detalleLargo(it.nombre)})</span>` : '')}${badgeEmpaqueKDS(it, p.mesa)}${desp}</div>`;
+            const mpk = menuItems.find(x => x.id === it.id);
+            const conOpciones = it.categoria === 'almuerzos' || !!(mpk && (listaOpciones(mpk.opcionesSopa).length || listaOpciones(mpk.opcionesSegundo).length));
+            let opc = [it.sopaElegida ? 'Sopa: ' + it.sopaElegida : '', it.segundoElegida ? 'Segundo: ' + it.segundoElegida : ''].filter(Boolean).join(' · ');
+            if (!opc && conOpciones) opc = 'Sopa por elegir · Segundo por elegir';
+            else if (!opc) opc = detalleLargo(it.nombre);
+            return `<div class="tkt-item ${hecho ? 'hecho' : ''}" onclick="abrirIniciales(${p.gid},${it.id})">${it.cantidad}× ${nombreCorto(it.nombre)}${opc ? ` <span class="tkt-tag">(${opc})</span>` : ''}${badgeEmpaqueKDS(it, p.mesa)}${desp}</div>`;
         }).join('');
         const etiquetaMesa = (typeof p.mesa === 'number' || String(p.mesa).indexOf('Mesa') === 0) ? '📍 ' + p.mesa : '🛍️ ' + p.mesa;
         return `<div class="ticket-kds ${color}">
@@ -2624,8 +2661,11 @@ function ticketHTML(p, modo) {
     const mesa = typeof p.mesa === 'number' ? 'Mesa ' + p.mesa : (p.mesa || 'Mostrador');
     const lineas = (p.itemsCocina || p.items || []).filter(i => !i.esEmpaque)
         .map(i => {
-            const ext = [i.sopaElegida ? 'Sopa: ' + i.sopaElegida : '', i.segundoElegida ? 'Segundo: ' + i.segundoElegida : ''].filter(Boolean).join(' · ');
-            return `${i.cantidad}× ${i.nombre}${ext ? ' (' + ext + ')' : ''} ........ $${(precioVenta(i) * i.cantidad).toFixed(2)}`;
+            const mpT = menuItems.find(x => x.id === i.id);
+            const conOpT = i.categoria === 'almuerzos' || !!(mpT && (listaOpciones(mpT.opcionesSopa).length || listaOpciones(mpT.opcionesSegundo).length));
+            let ext = [i.sopaElegida ? 'Sopa: ' + i.sopaElegida : '', i.segundoElegida ? 'Segundo: ' + i.segundoElegida : ''].filter(Boolean).join(' · ');
+            if (!ext && conOpT) ext = 'Sopa: __ · Segundo: __';
+            return `${i.cantidad}× ${nombreCorto(i.nombre)}${ext ? ' (' + ext + ')' : ''} ........ $${(precioVenta(i) * i.cantidad).toFixed(2)}`;
         }).join('\n');
     const pagosTxt = (p.pagos && p.pagos.length)
         ? p.pagos.map(x => `${x.forma}: $${x.monto.toFixed(2)}${x.exacto ? ' (sin vuelto)' : ''}${x.vuelto != null && !x.exacto ? ` (vuelto $${(x.vuelto || 0).toFixed(2)})` : ''}`).join('\n')
@@ -3223,7 +3263,12 @@ function renderMesasEstado() {
 function liberarMesa(n) {
     const afectadas = pedidosCocina.filter(p => !p.horaFin && p.estado !== 'anulada' && mesaCoincide(p.mesa, n));
     if (!afectadas.length) { alert('La Mesa ' + n + ' ya está libre.'); return; }
-    afectadas.forEach(p => { p.horaFin = new Date(); cerradosGids.add(p.gid); });
+    afectadas.forEach(p => {
+        p.horaFin = new Date();
+        cerradosGids.add(p.gid);
+        const v = historialVentas.find(x => x.gid === p.gid);
+        if (v) { v.horaFin = p.horaFin; v.despachos = Object.assign({}, v.despachos, p.despachos); }
+    });
     actualizarVistaCocina();
     actualizarReportes();
     renderMesasEstado();
